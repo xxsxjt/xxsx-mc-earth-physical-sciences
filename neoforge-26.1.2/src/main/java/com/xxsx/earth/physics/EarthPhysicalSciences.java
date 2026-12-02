@@ -270,6 +270,7 @@ public final class EarthPhysicalSciences {
             .build());
 
     public EarthPhysicalSciences(IEventBus modBus) {
+        PhysicsEnergyBridge.register();
         registerSounds();
         DATA_COMPONENTS.register(modBus);
         BLOCKS.register(modBus);

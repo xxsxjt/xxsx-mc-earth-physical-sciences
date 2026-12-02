@@ -7,10 +7,10 @@
       "all": "earth_physical_sciences:ast/spacecraft_structures"
     },
     {
-      "all": "earth_core:che/electrochemistry"
+      "all": "earth_core:che/matter_basics"
     },
     {
-      "all": "earth_core:med/first_aid"
+      "all": "earth_core:som/human_physiology_anchor"
     }
   ],
   "item_requires": [],

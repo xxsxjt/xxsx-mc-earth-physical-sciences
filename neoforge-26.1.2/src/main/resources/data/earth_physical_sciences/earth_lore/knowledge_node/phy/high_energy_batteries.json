@@ -7,10 +7,10 @@
       "all": "earth_physical_sciences:phy/electromagnetism"
     },
     {
-      "all": "earth_core:eng/energy_storage"
+      "all": "earth_core:eng/mechanical_basics"
     },
     {
-      "all": "earth_core:che/electrochemistry"
+      "all": "earth_core:che/matter_basics"
     }
   ],
   "item_requires": [],

@@ -7,7 +7,7 @@
       "all": "earth_physical_sciences:cmp/radio_communication"
     },
     {
-      "all": "earth_core:eng/control_basics"
+      "all": "earth_core:eng/mechanical_basics"
     }
   ],
   "item_requires": [],

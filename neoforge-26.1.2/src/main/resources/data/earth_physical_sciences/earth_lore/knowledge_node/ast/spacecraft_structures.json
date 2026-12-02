@@ -10,7 +10,7 @@
       "all": "earth_physical_sciences:phy/vacuum_technology"
     },
     {
-      "all": "earth_core:mat/electrometallurgy"
+      "all": "earth_core:mat/material_grades"
     }
   ],
   "item_requires": [],

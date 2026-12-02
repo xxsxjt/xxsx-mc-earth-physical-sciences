@@ -7,10 +7,10 @@
       "all": "earth_physical_sciences:phy/classical_mechanics"
     },
     {
-      "all": "earth_core:eng/thermodynamics"
+      "all": "earth_core:eng/mechanical_basics"
     },
     {
-      "all": "earth_core:mat/glassmaking"
+      "all": "earth_core:mat/material_grades"
     }
   ],
   "item_requires": [],

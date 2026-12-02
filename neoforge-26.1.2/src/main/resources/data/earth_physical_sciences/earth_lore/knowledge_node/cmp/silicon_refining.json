@@ -7,10 +7,10 @@
       "all": "earth_physical_sciences:cmp/transistors"
     },
     {
-      "all": "earth_core:che/analytical_chemistry"
+      "all": "earth_core:che/matter_basics"
     },
     {
-      "all": "earth_core:mat/electrometallurgy"
+      "all": "earth_core:mat/material_grades"
     }
   ],
   "item_requires": [],

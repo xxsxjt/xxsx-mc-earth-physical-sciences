@@ -29,7 +29,7 @@ class PhysicalSciencesLoreIntegrationTest {
             "earth_lore:eng", "earth_lore:agr", "earth_lore:med",
             "earth_lore:bio", "earth_lore:phy", "earth_lore:cmp",
             "earth_lore:ast", "earth_lore:fut", "earth_lore:xua",
-            "earth_lore:mag", "earth_lore:the"
+            "earth_lore:mag", "earth_lore:the", "earth_lore:som"
     );
 
     private static final GraphValidator.DependencyRule FULL_DEPS = (owner, other) ->
@@ -44,26 +44,11 @@ class PhysicalSciencesLoreIntegrationTest {
         );
         assertEquals(62, physNodes.size(), "Expected 20 PHY + 16 CMP + 15 AST + 11 FUT = 62 nodes");
 
-        List<NodeDef> eomNodes = loadNodes(
-                Path.of("../../earth_core/neoforge-26.1.2/src/main/resources/data/earth_core/earth_lore/knowledge_node"),
-                "earth_core"
-        );
-        List<NodeDef> lifeNodes = loadNodes(
-                Path.of("../../earth_life_sciences/neoforge-26.1.2/src/main/resources/data/earth_life_sciences/earth_lore/knowledge_node"),
-                "earth_life_sciences"
-        );
-        List<NodeDef> xuanNodes = loadNodes(
-                Path.of("../../earth_xuanxue/neoforge-26.1.2/src/main/resources/data/earth_xuanxue/earth_lore/knowledge_node"),
-                "earth_xuanxue"
-        );
-        List<NodeDef> fanNodes = loadNodes(
-                Path.of("../../earth_magic/neoforge-26.1.2/src/main/resources/data/earth_magic/earth_lore/knowledge_node"),
-                "earth_magic"
-        );
-        List<NodeDef> theoNodes = loadNodes(
-                Path.of("../../earth_theology/neoforge-26.1.2/src/main/resources/data/earth_theology/earth_lore/knowledge_node"),
-                "earth_theology"
-        );
+        List<NodeDef> eomNodes = loadNodes(resolveSibling("xxsx-mc-earth-core", "earth_core", "earth_core"), "earth_core");
+        List<NodeDef> lifeNodes = loadNodes(resolveSibling("xxsx-mc-earth-life-sciences", "earth_life_sciences", "earth_life_sciences"), "earth_life_sciences");
+        List<NodeDef> xuanNodes = loadNodes(resolveSibling("xxsx-mc-earth-xuanxue", "earth_xuanxue", "earth_xuanxue"), "earth_xuanxue");
+        List<NodeDef> fanNodes = loadNodes(resolveSibling("xxsx-mc-earth-magic", "earth_magic", "earth_magic"), "earth_magic");
+        List<NodeDef> theoNodes = loadNodes(resolveSibling("xxsx-mc-earth-theology", "earth_theology", "earth_theology"), "earth_theology");
 
         // 1. Minimal boot: earth_core + earth_physical_sciences
         List<NodeDef> minimal = new ArrayList<>();
@@ -179,6 +164,12 @@ class PhysicalSciencesLoreIntegrationTest {
         assertFalse(dimType.has("ultrawarm"), "Legacy 1.21 ultrawarm key must not appear in MC 26.1.2 dimension_type");
     }
 
+    private static Path resolveSibling(String repoDir, String legacyDir, String modId) {
+        Path repoPath = Path.of("../../" + repoDir + "/neoforge-26.1.2/src/main/resources/data/" + modId + "/earth_lore/knowledge_node");
+        if (Files.isDirectory(repoPath)) return repoPath;
+        return Path.of("../../" + legacyDir + "/neoforge-26.1.2/src/main/resources/data/" + modId + "/earth_lore/knowledge_node");
+    }
+
     private static List<NodeDef> loadNodes(Path root, String ownerNamespace) throws IOException {
         List<NodeDef> list = new ArrayList<>();
         try (Stream<Path> paths = Files.walk(root)) {
@@ -190,24 +181,36 @@ class PhysicalSciencesLoreIntegrationTest {
                 int tier = obj.get("tier").getAsInt();
                 Gate gate = Gate.parse(obj.get("gate").getAsString()).orElseThrow();
                 List<Prereq> requires = new ArrayList<>();
-                for (JsonElement reqEl : obj.getAsJsonArray("requires")) {
-                    JsonObject reqObj = reqEl.getAsJsonObject();
-                    if (reqObj.has("all")) {
-                        requires.add(new Prereq.All(reqObj.get("all").getAsString()));
-                    } else if (reqObj.has("any")) {
-                        List<String> members = new ArrayList<>();
-                        JsonArray arr = reqObj.getAsJsonArray("any");
-                        arr.forEach(m -> members.add(m.getAsString()));
-                        requires.add(new Prereq.Any(members));
+                if (obj.has("requires") && obj.get("requires").isJsonArray()) {
+                    for (JsonElement reqEl : obj.getAsJsonArray("requires")) {
+                        if (reqEl.isJsonPrimitive()) {
+                            requires.add(new Prereq.All(reqEl.getAsString()));
+                        } else if (reqEl.isJsonObject()) {
+                            JsonObject reqObj = reqEl.getAsJsonObject();
+                            if (reqObj.has("all")) {
+                                requires.add(new Prereq.All(reqObj.get("all").getAsString()));
+                            } else if (reqObj.has("any")) {
+                                List<String> members = new ArrayList<>();
+                                JsonArray arr = reqObj.getAsJsonArray("any");
+                                arr.forEach(m -> members.add(m.getAsString()));
+                                requires.add(new Prereq.Any(members));
+                            }
+                        }
                     }
                 }
                 List<String> unlockKeys = new ArrayList<>();
-                for (JsonElement uEl : obj.getAsJsonArray("unlocks")) {
-                    JsonObject uObj = uEl.getAsJsonObject();
-                    Map.Entry<String, JsonElement> entry = uObj.entrySet().iterator().next();
-                    String kind = entry.getKey();
-                    String val = entry.getValue().getAsString();
-                    unlockKeys.add("capstone".equals(kind) ? ("capstone:" + val + "@" + ownerNamespace) : (kind + ":" + val));
+                if (obj.has("unlocks") && obj.get("unlocks").isJsonArray()) {
+                    for (JsonElement uEl : obj.getAsJsonArray("unlocks")) {
+                        if (uEl.isJsonPrimitive()) {
+                            unlockKeys.add(uEl.getAsString());
+                        } else if (uEl.isJsonObject()) {
+                            JsonObject uObj = uEl.getAsJsonObject();
+                            Map.Entry<String, JsonElement> entry = uObj.entrySet().iterator().next();
+                            String kind = entry.getKey();
+                            String val = entry.getValue().getAsString();
+                            unlockKeys.add("capstone".equals(kind) ? ("capstone:" + val + "@" + ownerNamespace) : (kind + ":" + val));
+                        }
+                    }
                 }
                 list.add(new NodeDef(id, discipline, tier, gate, requires, unlockKeys, false));
             }

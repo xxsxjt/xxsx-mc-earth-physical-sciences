@@ -7,7 +7,7 @@
       "all": "earth_physical_sciences:phy/physics_basics"
     },
     {
-      "all": "earth_core:eng/mechanics"
+      "all": "earth_core:eng/mechanical_basics"
     }
   ],
   "item_requires": [],

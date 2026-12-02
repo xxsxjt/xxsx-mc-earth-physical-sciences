@@ -7,7 +7,7 @@
       "all": "earth_physical_sciences:ast/celestial_mechanics"
     },
     {
-      "all": "earth_core:eng/internal_combustion"
+      "all": "earth_core:eng/mechanical_basics"
     },
     {
       "all": "earth_physical_sciences:phy/cryogenics"

@@ -7,7 +7,7 @@
       "all": "earth_physical_sciences:phy/vacuum_technology"
     },
     {
-      "all": "earth_core:eng/thermodynamics"
+      "all": "earth_core:eng/mechanical_basics"
     }
   ],
   "item_requires": [],

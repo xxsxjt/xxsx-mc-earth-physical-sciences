@@ -1,8 +1,10 @@
 package com.xxsx.earth.physics;
 
 import com.xxsx.earth.lore.api.LoreMachines;
-import com.xxsx.earth.core.ElectricEnergyStorage;
-import com.xxsx.earth.core.EnergyNetwork;
+import com.xxsx.earth.core.api.v1.EarthCoreApi;
+import com.xxsx.earth.core.energy.EnergyRegistry;
+import com.xxsx.earth.core.energy.EnergyStorage;
+import com.xxsx.earth.core.energy.EnergyTransferResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
@@ -33,7 +35,7 @@ import java.util.UUID;
 public final class PhysicalBlockEntities {
     private PhysicalBlockEntities() {}
 
-    public static class PhysicalMachineBlockEntity extends BlockEntity implements MenuProvider, ElectricEnergyStorage {
+    public static class PhysicalMachineBlockEntity extends BlockEntity implements MenuProvider, EnergyStorage {
         private final SimpleContainer items = new SimpleContainer(6) {
             @Override
             public void setChanged() {
@@ -111,11 +113,36 @@ public final class PhysicalBlockEntities {
         }
 
         @Override
-        public int getEnergyStored() {
+        public String energyTypeId() {
+            return EnergyRegistry.ELECTRICAL_CHARGE_ID;
+        }
+
+        @Override
+        public long stored() {
             return energyStored;
         }
 
         @Override
+        public long capacity() {
+            return maxEnergy;
+        }
+
+        @Override
+        public long insert(long maxAmount, boolean simulate) {
+            if (maxAmount <= 0L) return 0L;
+            return receiveEnergy((int) Math.min(Integer.MAX_VALUE, maxAmount), simulate);
+        }
+
+        @Override
+        public long extract(long maxAmount, boolean simulate) {
+            if (maxAmount <= 0L) return 0L;
+            return extractEnergy((int) Math.min(Integer.MAX_VALUE, maxAmount), simulate);
+        }
+
+        public int getEnergyStored() {
+            return energyStored;
+        }
+
         public int getEnergyCapacity() {
             return maxEnergy;
         }
@@ -124,7 +151,6 @@ public final class PhysicalBlockEntities {
             return maxEnergy;
         }
 
-        @Override
         public int receiveEnergy(int amount, boolean simulate) {
             int accepted = Math.max(0, Math.min(amount, maxEnergy - energyStored));
             if (!simulate && accepted > 0) {
@@ -134,7 +160,6 @@ public final class PhysicalBlockEntities {
             return accepted;
         }
 
-        @Override
         public int extractEnergy(int amount, boolean simulate) {
             int extracted = Math.max(0, Math.min(amount, energyStored));
             if (!simulate && extracted > 0) {
@@ -144,17 +169,32 @@ public final class PhysicalBlockEntities {
             return extracted;
         }
 
+        private void pullAdjacentElectricalCharge(int maxPull) {
+            if (level == null || maxPull <= 0 || energyStored >= maxEnergy) return;
+            long remaining = Math.min(maxPull, maxEnergy - energyStored);
+            for (Direction dir : Direction.values()) {
+                if (remaining <= 0L) break;
+                BlockEntity adj = level.getBlockEntity(worldPosition.relative(dir));
+                if (adj instanceof EnergyStorage src && src != this) {
+                    EnergyTransferResult res = EarthCoreApi.energyTransfer().transferDirect(src, this, remaining, false);
+                    if (res.allowed() && res.targetInserted() > 0L) {
+                        remaining -= res.targetInserted();
+                    }
+                }
+            }
+        }
+
         private boolean consumeEnergy(int eou) {
+            if (eou <= 0) return true;
             if (level != null && energyStored < maxEnergy) {
-                int pulled = EnergyNetwork.extractUpTo(level, worldPosition, Math.min(Math.max(eou * 4, 64), maxEnergy - energyStored));
-                if (pulled > 0) energyStored += pulled;
+                pullAdjacentElectricalCharge(Math.min(Math.max(eou * 4, 64), maxEnergy - energyStored));
             }
             if (energyStored >= eou) {
                 energyStored -= eou;
                 setChanged();
                 return true;
             }
-            return level != null && EnergyNetwork.consume(level, worldPosition, eou);
+            return false;
         }
 
         public String getFault() {
