@@ -5,10 +5,11 @@ import com.xxsx.earth.core.energy.EnergyInteractionContext;
 import com.xxsx.earth.core.energy.EnergyRegistry;
 import com.xxsx.earth.core.energy.EnergyTransferResult;
 import com.xxsx.earth.core.energy.SimpleEnergyStorage;
-import org.junit.jupiter.api.Test;
-
+import com.xxsx.earth.physics.client.EarthPhysicalSciencesClient;
 import java.util.Map;
 import java.util.Set;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,6 +17,7 @@ class PhysicsEnergyBridgeTest {
     @Test
     void thermalToMechanicalToElectricalRequiresMultiStagePhysicalChain() {
         PhysicsEnergyBridge.register();
+
         SimpleEnergyStorage boiler = new SimpleEnergyStorage(EnergyRegistry.THERMAL_HEAT_ID, 1000, 1000, 1000, 1000);
         SimpleEnergyStorage shaft = new SimpleEnergyStorage(EnergyRegistry.MECHANICAL_WORK_ID, 1000, 1000, 1000, 0);
         SimpleEnergyStorage grid = new SimpleEnergyStorage(EnergyRegistry.ELECTRICAL_CHARGE_ID, 1000, 1000, 1000, 0);
@@ -32,5 +34,26 @@ class PhysicsEnergyBridgeTest {
                 shaft, grid, 200, EnergyInteractionContext.simple("copper_dynamo_rotor", 1.0D), false);
         assertTrue(stage2.allowed());
         assertEquals(180, stage2.targetInserted());
+    }
+
+    @Test
+    void queriesVanillaAnomaliesAndRegistersCreateAndGregTechCompat() {
+        PhysicsEnergyBridge.register();
+
+        assertTrue(PhysicsEnergyBridge.nominalThermalOutputForBlock("minecraft:campfire") >= 100.0D);
+        assertTrue(PhysicsEnergyBridge.nominalThermalOutputForBlock("minecraft:magma_block") >= 200.0D);
+        assertEquals(0.0D, PhysicsEnergyBridge.nominalThermalOutputForBlock("minecraft:redstone_torch"), 1e-6);
+        assertTrue(PhysicsEnergyBridge.queryVanillaAnomaly("minecraft:redstone_torch").isPresent());
+
+        assertTrue(EarthCoreApi.thirdPartyCompat().find(PhysicsEnergyBridge.COMPAT_CREATE_KINETICS_ID).isPresent());
+        assertTrue(EarthCoreApi.thirdPartyCompat().find(PhysicsEnergyBridge.COMPAT_GREGTECH_VOLTAGE_ID).isPresent());
+        assertFalse(EarthCoreApi.thirdPartyCompat().findByTargetMod("create").isEmpty());
+        assertFalse(EarthCoreApi.thirdPartyCompat().findByTargetMod("gregtech").isEmpty());
+    }
+
+    @Test
+    void machineMenuAndScreenCarryCompileOnlyIpnPlayerSideOnly() {
+        assertTrue(PhysicalMenus.PhysicalMachineMenu.class.isAnnotationPresent(IPNPlayerSideOnly.class));
+        assertTrue(EarthPhysicalSciencesClient.PhysicalMachineScreen.class.isAnnotationPresent(IPNPlayerSideOnly.class));
     }
 }

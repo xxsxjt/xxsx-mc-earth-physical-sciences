@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 
 public final class EarthPhysicalSciencesClient {
     private EarthPhysicalSciencesClient() {}
@@ -28,6 +29,7 @@ public final class EarthPhysicalSciencesClient {
         event.registerEntityRenderer(EarthPhysicalSciences.ANDROID_WORKER.get(), NoopRenderer::new);
     }
 
+    @IPNPlayerSideOnly
     public static class PhysicalMachineScreen extends AbstractContainerScreen<PhysicalMenus.PhysicalMachineMenu> {
         public PhysicalMachineScreen(PhysicalMenus.PhysicalMachineMenu menu, Inventory inventory, Component title) {
             super(menu, inventory, title);

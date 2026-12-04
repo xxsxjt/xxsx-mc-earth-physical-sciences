@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
-version = '0.2.0'
+version = '0.2.1'
 group = 'com.xxsx.earth.physics'
 
 repositories {
@@ -16,6 +16,12 @@ base {
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets {
+    ipnApi {
+        java.srcDir 'src/ipnApi/java'
+    }
+}
 
 neoForge {
     version = '26.1.2.124'
@@ -51,6 +57,9 @@ dependencies {
         '../../xxsx-mc-earth-lore/neoforge-26.1.2/build/libs/earth-lore-neoforge-26.1.2-beta.jar',
         '/app/applet/deliverables/earth-lore-neoforge-26.1.2-beta.jar'
     ]))
+    compileOnly sourceSets.ipnApi.output
+    testCompileOnly sourceSets.ipnApi.output
+    testRuntimeOnly sourceSets.ipnApi.output
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
