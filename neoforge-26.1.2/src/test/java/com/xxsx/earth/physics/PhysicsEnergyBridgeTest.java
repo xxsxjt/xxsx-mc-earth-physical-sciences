@@ -49,6 +49,10 @@ class PhysicsEnergyBridgeTest {
         assertTrue(EarthCoreApi.thirdPartyCompat().find(PhysicsEnergyBridge.COMPAT_GREGTECH_VOLTAGE_ID).isPresent());
         assertFalse(EarthCoreApi.thirdPartyCompat().findByTargetMod("create").isEmpty());
         assertFalse(EarthCoreApi.thirdPartyCompat().findByTargetMod("gregtech").isEmpty());
+        assertTrue(EarthCoreApi.thirdPartyCompat().find(PhysicsEnergyBridge.COMPAT_AE2_NETWORK_ID).isPresent());
+        assertTrue(EarthCoreApi.thirdPartyCompat().find(PhysicsEnergyBridge.COMPAT_REFINED_STORAGE_ID).isPresent());
+        assertFalse(EarthCoreApi.thirdPartyCompat().findByTargetMod("ae2").isEmpty());
+        assertFalse(EarthCoreApi.thirdPartyCompat().findByTargetMod("refinedstorage").isEmpty());
     }
 
     @Test

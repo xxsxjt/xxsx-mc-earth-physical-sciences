@@ -24,6 +24,8 @@ public final class PhysicsEnergyBridge {
     public static final String DYNAMO_INDUCTION_ID = "earth_physical_sciences:faraday_dynamo_induction";
     public static final String COMPAT_CREATE_KINETICS_ID = "earth_physical_sciences:compat_create_kinetics";
     public static final String COMPAT_GREGTECH_VOLTAGE_ID = "earth_physical_sciences:compat_gregtech_voltage";
+    public static final String COMPAT_AE2_NETWORK_ID = "earth_physical_sciences:compat_ae2_network";
+    public static final String COMPAT_REFINED_STORAGE_ID = "earth_physical_sciences:compat_refined_storage";
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
 
@@ -82,6 +84,22 @@ public final class PhysicsEnergyBridge {
                 "electrical",
                 "compat.earth_physical_sciences.gregtech_voltage",
                 Set.of("eu_voltage_tier_mapping", "amperage_conservation", "cable_loss_bridge")
+        ));
+        EarthCoreApi.thirdPartyCompat().register(new ThirdPartyCompatSpec(
+                COMPAT_AE2_NETWORK_ID,
+                "ae2",
+                "earth_physical_sciences",
+                "electrical",
+                "compat.earth_physical_sciences.ae2_network",
+                Set.of("ae_grid_energy_bridge", "silicon_wafer_interchange", "quartz_harmonic_clock")
+        ));
+        EarthCoreApi.thirdPartyCompat().register(new ThirdPartyCompatSpec(
+                COMPAT_REFINED_STORAGE_ID,
+                "refinedstorage",
+                "earth_physical_sciences",
+                "electrical",
+                "compat.earth_physical_sciences.refined_storage",
+                Set.of("rs_controller_power_bridge", "quartz_enriched_alloy_interchange")
         ));
     }
 
