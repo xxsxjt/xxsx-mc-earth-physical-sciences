@@ -33,11 +33,11 @@
         "count": 8
       },
       {
-        "ingredient": "earth_core:industrial_sensor",
+        "ingredient": "minecraft:daylight_detector",
         "count": 2
       },
       {
-        "ingredient": "earth_core:steel",
+        "ingredient": "minecraft:iron_ingot",
         "count": 4
       }
     ],

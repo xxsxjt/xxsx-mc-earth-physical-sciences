@@ -6,10 +6,10 @@
     "SIS"
   ],
   "key": {
-    "S": "earth_core:steel",
+    "S": "minecraft:iron_ingot",
     "V": "earth_physical_sciences:vacuum_tube",
     "C": "earth_physical_sciences:circuit_board",
-    "I": "earth_core:industrial_sensor"
+    "I": "minecraft:daylight_detector"
   },
   "result": {
     "id": "earth_physical_sciences:radar_station",

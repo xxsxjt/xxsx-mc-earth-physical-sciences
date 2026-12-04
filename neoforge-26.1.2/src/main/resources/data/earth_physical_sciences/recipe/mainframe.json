@@ -7,9 +7,9 @@
   ],
   "key": {
     "V": "earth_physical_sciences:vacuum_tube",
-    "P": "earth_core:plc_controller",
-    "S": "earth_core:steel",
-    "C": "earth_core:copper_power_cable"
+    "P": "minecraft:comparator",
+    "S": "minecraft:iron_ingot",
+    "C": "minecraft:lightning_rod"
   },
   "result": {
     "id": "earth_physical_sciences:mainframe",

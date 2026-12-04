@@ -6,10 +6,10 @@
     "SSS"
   ],
   "key": {
-    "S": "earth_core:stainless_steel",
-    "C": "earth_core:heavy_copper_power_cable",
+    "S": "minecraft:iron_block",
+    "C": "minecraft:copper_block",
     "G": "minecraft:glass",
-    "T": "earth_core:transformer_core"
+    "T": "minecraft:redstone_block"
   },
   "result": {
     "id": "earth_physical_sciences:zone_refiner",

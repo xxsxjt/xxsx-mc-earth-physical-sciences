@@ -6,9 +6,9 @@
     "CIC"
   ],
   "key": {
-    "C": "earth_core:refined_copper",
+    "C": "minecraft:copper_ingot",
     "I": "earth_physical_sciences:integrated_circuit",
-    "B": "earth_core:epoxy_resin"
+    "B": "minecraft:slime_ball"
   },
   "result": {
     "id": "earth_physical_sciences:circuit_board",

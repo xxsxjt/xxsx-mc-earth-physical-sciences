@@ -16,9 +16,6 @@
   "item_requires": [],
   "unlocks": [
     {
-      "item": "earth_core:high_purity_silicon"
-    },
-    {
       "block": "earth_physical_sciences:zone_refiner"
     },
     {
@@ -35,15 +32,15 @@
   "research": {
     "items": [
       {
-        "ingredient": "earth_core:polysilicon",
+        "ingredient": "minecraft:quartz",
         "count": 4
       },
       {
-        "ingredient": "earth_core:hydrochloric_acid",
+        "ingredient": "minecraft:blaze_powder",
         "count": 4
       },
       {
-        "ingredient": "earth_core:gem_dust",
+        "ingredient": "minecraft:amethyst_shard",
         "count": 2
       }
     ],

@@ -9,8 +9,8 @@
       "CAC"
     ],
     "key": {
-      "C": "earth_core:refined_copper",
-      "A": "earth_core:aluminium",
+      "C": "minecraft:copper_ingot",
+      "A": "minecraft:quartz",
       "S": "earth_physical_sciences:stellar_alloy"
     },
     "result": {

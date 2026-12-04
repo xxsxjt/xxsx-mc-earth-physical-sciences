@@ -39,11 +39,11 @@
         "count": 4
       },
       {
-        "ingredient": "earth_core:copper_power_cable",
+        "ingredient": "minecraft:lightning_rod",
         "count": 8
       },
       {
-        "ingredient": "earth_core:refined_copper",
+        "ingredient": "minecraft:copper_ingot",
         "count": 4
       }
     ],

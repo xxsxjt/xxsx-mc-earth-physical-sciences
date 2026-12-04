@@ -36,11 +36,11 @@
         "count": 4
       },
       {
-        "ingredient": "earth_core:inconel",
+        "ingredient": "minecraft:crying_obsidian",
         "count": 2
       },
       {
-        "ingredient": "earth_core:steel",
+        "ingredient": "minecraft:iron_ingot",
         "count": 8
       }
     ],

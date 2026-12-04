@@ -330,7 +330,8 @@ public final class PhysicalBlockEntities {
             Identifier inId = BuiltInRegistries.ITEM.getKey(in0.getItem());
             Identifier polyId = Identifier.fromNamespaceAndPath("earth_core", "polysilicon");
             Identifier hpsId = Identifier.fromNamespaceAndPath("earth_core", "high_purity_silicon");
-            if (inId.equals(polyId) && in0.getCount() >= 2) {
+            boolean acceptedInput = inId.equals(polyId) || in0.is(Items.QUARTZ);
+            if (acceptedInput && in0.getCount() >= 2) {
                 if (!consumeEnergy(400)) {
                     fault = "no_power";
                     return;
@@ -339,7 +340,9 @@ public final class PhysicalBlockEntities {
                 if (progress >= 600 * Math.max(1, passes)) {
                     progress = 0;
                     in0.shrink(2);
-                    Item outItem = BuiltInRegistries.ITEM.getValue(hpsId);
+                    Item outItem = BuiltInRegistries.ITEM.containsKey(hpsId)
+                            ? BuiltInRegistries.ITEM.getValue(hpsId)
+                            : EarthPhysicalSciences.PATTERNED_WAFER.get();
                     if (outItem != Items.AIR) {
                         ItemStack out = new ItemStack(outItem, 1);
                         double maxNines = PhysicalScienceMath.zoneRefinerMaxNines(deviceQuality.grade());

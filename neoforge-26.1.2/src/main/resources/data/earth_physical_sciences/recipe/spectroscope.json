@@ -7,9 +7,9 @@
   ],
   "key": {
     "L": "earth_physical_sciences:ground_lens",
-    "B": "earth_core:brass",
-    "G": "earth_core:optical_glass",
-    "S": "earth_core:steel"
+    "B": "minecraft:gold_nugget",
+    "G": "minecraft:tinted_glass",
+    "S": "minecraft:iron_ingot"
   },
   "result": {
     "id": "earth_physical_sciences:spectroscope",

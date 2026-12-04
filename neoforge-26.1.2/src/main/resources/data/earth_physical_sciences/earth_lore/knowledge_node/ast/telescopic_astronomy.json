@@ -33,11 +33,11 @@
         "count": 2
       },
       {
-        "ingredient": "earth_core:silver",
+        "ingredient": "minecraft:iron_nugget",
         "count": 2
       },
       {
-        "ingredient": "earth_core:brass",
+        "ingredient": "minecraft:gold_nugget",
         "count": 4
       }
     ],

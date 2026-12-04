@@ -37,7 +37,7 @@
         "count": 8
       },
       {
-        "ingredient": "earth_core:plc_controller",
+        "ingredient": "minecraft:comparator",
         "count": 4
       }
     ],

@@ -8,7 +8,7 @@
   "key": {
     "V": "earth_physical_sciences:vacuum_tube",
     "A": "earth_physical_sciences:argon",
-    "S": "earth_core:steel",
+    "S": "minecraft:iron_ingot",
     "R": "minecraft:redstone"
   },
   "result": {

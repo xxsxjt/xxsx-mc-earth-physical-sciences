@@ -29,15 +29,15 @@
   "research": {
     "items": [
       {
-        "ingredient": "earth_core:battery_box",
+        "ingredient": "minecraft:redstone_lamp",
         "count": 1
       },
       {
-        "ingredient": "earth_core:nickel",
+        "ingredient": "minecraft:raw_iron",
         "count": 4
       },
       {
-        "ingredient": "earth_core:cobalt",
+        "ingredient": "minecraft:lapis_lazuli",
         "count": 2
       }
     ],

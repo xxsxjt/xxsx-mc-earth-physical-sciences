@@ -12,7 +12,7 @@
   ],
   "item_requires": [
     {
-      "made": "earth_core:copper_power_cable"
+      "made": "minecraft:lightning_rod"
     }
   ],
   "unlocks": [
@@ -36,7 +36,7 @@
   "research": {
     "items": [
       {
-        "ingredient": "earth_core:refined_copper",
+        "ingredient": "minecraft:copper_ingot",
         "count": 4
       },
       {

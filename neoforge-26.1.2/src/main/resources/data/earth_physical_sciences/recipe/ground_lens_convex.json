@@ -1,8 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "earth_core:optical_glass",
-    "earth_core:gem_dust"
+    "minecraft:tinted_glass",
+    "minecraft:amethyst_shard"
   ],
   "result": {
     "id": "earth_physical_sciences:ground_lens",

@@ -9,9 +9,9 @@
       "CSC"
     ],
     "key": {
-      "C": "earth_core:concrete",
-      "S": "earth_core:steel",
-      "P": "earth_core:plc_controller"
+      "C": "minecraft:smooth_stone",
+      "S": "minecraft:iron_ingot",
+      "P": "minecraft:comparator"
     },
     "result": {
       "id": "earth_physical_sciences:launch_pad",

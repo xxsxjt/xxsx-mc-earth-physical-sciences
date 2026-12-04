@@ -6,9 +6,9 @@
     "SSS"
   ],
   "key": {
-    "S": "earth_core:stainless_steel",
+    "S": "minecraft:iron_block",
     "Y": "earth_physical_sciences:superconductor_coil",
-    "C": "earth_core:heavy_copper_power_cable"
+    "C": "minecraft:copper_block"
   },
   "result": {
     "id": "earth_physical_sciences:superconducting_cable",

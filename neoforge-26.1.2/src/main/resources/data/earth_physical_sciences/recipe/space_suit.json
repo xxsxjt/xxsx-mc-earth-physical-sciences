@@ -6,9 +6,9 @@
     "AWA"
   ],
   "key": {
-    "W": "earth_core:waxed_canvas",
+    "W": "minecraft:leather",
     "D": "earth_physical_sciences:dewar_flask",
-    "A": "earth_core:aluminium_alloy"
+    "A": "minecraft:quartz_block"
   },
   "result": {
     "id": "earth_physical_sciences:space_suit",

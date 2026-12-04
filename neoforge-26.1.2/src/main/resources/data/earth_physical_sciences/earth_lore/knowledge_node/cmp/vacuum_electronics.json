@@ -34,11 +34,11 @@
         "count": 8
       },
       {
-        "ingredient": "earth_core:tungsten",
+        "ingredient": "minecraft:obsidian",
         "count": 2
       },
       {
-        "ingredient": "earth_core:nickel",
+        "ingredient": "minecraft:raw_iron",
         "count": 2
       }
     ],

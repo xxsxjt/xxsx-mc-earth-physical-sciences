@@ -1,8 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "earth_core:borate_mineral_dust",
-    "earth_core:hydrochloric_acid"
+    "minecraft:bone_meal",
+    "minecraft:blaze_powder"
   ],
   "result": {
     "id": "earth_physical_sciences:dopant",

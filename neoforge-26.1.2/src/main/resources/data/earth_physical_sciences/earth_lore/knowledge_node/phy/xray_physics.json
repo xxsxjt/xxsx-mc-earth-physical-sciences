@@ -36,11 +36,11 @@
   "research": {
     "items": [
       {
-        "ingredient": "earth_core:lead",
+        "ingredient": "minecraft:deepslate",
         "count": 8
       },
       {
-        "ingredient": "earth_core:tungsten",
+        "ingredient": "minecraft:obsidian",
         "count": 2
       },
       {

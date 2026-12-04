@@ -6,9 +6,9 @@
     " C "
   ],
   "key": {
-    "B": "earth_core:brass",
+    "B": "minecraft:gold_nugget",
     "R": "minecraft:redstone",
-    "C": "earth_core:copper_power_cable"
+    "C": "minecraft:lightning_rod"
   },
   "result": {
     "id": "earth_physical_sciences:echo_sounder",

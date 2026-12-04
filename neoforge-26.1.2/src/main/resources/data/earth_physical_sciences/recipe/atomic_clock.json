@@ -6,11 +6,11 @@
     "SSS"
   ],
   "key": {
-    "G": "earth_core:gold",
+    "G": "minecraft:gold_ingot",
     "R": "earth_physical_sciences:rubidium_salt",
-    "C": "earth_core:copper_power_cable",
+    "C": "minecraft:lightning_rod",
     "V": "earth_physical_sciences:vacuum_tube",
-    "S": "earth_core:steel"
+    "S": "minecraft:iron_ingot"
   },
   "result": {
     "id": "earth_physical_sciences:atomic_clock",

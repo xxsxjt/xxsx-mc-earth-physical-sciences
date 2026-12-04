@@ -10,8 +10,8 @@
     ],
     "key": {
       "Y": "earth_physical_sciences:superconductor_coil",
-      "C": "earth_core:heavy_copper_power_cable",
-      "T": "earth_core:transformer_core",
+      "C": "minecraft:copper_block",
+      "T": "minecraft:redstone_block",
       "M": "earth_physical_sciences:mainframe"
     },
     "result": {

@@ -3,8 +3,8 @@
   "ingredients": [
     "earth_physical_sciences:die",
     "earth_physical_sciences:die",
-    "earth_core:ceramic_substrate",
-    "earth_core:gold"
+    "minecraft:brick",
+    "minecraft:gold_ingot"
   ],
   "result": {
     "id": "earth_physical_sciences:integrated_circuit",

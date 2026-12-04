@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "earth_core:silver"
+    "minecraft:iron_nugget"
   ],
   "result": {
     "id": "earth_physical_sciences:silver_sheath",

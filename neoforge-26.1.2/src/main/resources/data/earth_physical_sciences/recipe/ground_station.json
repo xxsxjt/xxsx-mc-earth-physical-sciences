@@ -6,10 +6,10 @@
     "SAS"
   ],
   "key": {
-    "M": "earth_core:aluminium_alloy",
+    "M": "minecraft:quartz_block",
     "R": "earth_physical_sciences:radio_transceiver",
     "C": "earth_physical_sciences:circuit_board",
-    "S": "earth_core:steel",
+    "S": "minecraft:iron_ingot",
     "A": "earth_physical_sciences:antenna_mast"
   },
   "result": {

@@ -9,8 +9,8 @@
       "PBP"
     ],
     "key": {
-      "P": "earth_core:plc_controller",
-      "B": "earth_core:automation_bus",
+      "P": "minecraft:comparator",
+      "B": "minecraft:repeater",
       "Q": "earth_physical_sciences:quantum_core"
     },
     "result": {

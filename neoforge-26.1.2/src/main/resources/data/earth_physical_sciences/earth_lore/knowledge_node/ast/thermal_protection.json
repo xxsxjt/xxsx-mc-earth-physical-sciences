@@ -26,7 +26,7 @@
   "research": {
     "items": [
       {
-        "ingredient": "earth_core:ceramic_substrate",
+        "ingredient": "minecraft:brick",
         "count": 4
       },
       {
@@ -34,7 +34,7 @@
         "count": 2
       },
       {
-        "ingredient": "earth_core:mineral_wool",
+        "ingredient": "minecraft:white_wool",
         "count": 4
       }
     ],

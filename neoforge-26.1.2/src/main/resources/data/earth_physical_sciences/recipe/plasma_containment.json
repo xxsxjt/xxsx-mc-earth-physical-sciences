@@ -9,8 +9,8 @@
       "SLS"
     ],
     "key": {
-      "S": "earth_core:stainless_steel",
-      "L": "earth_core:lead"
+      "S": "minecraft:iron_block",
+      "L": "minecraft:deepslate"
     },
     "result": {
       "id": "earth_physical_sciences:plasma_containment",

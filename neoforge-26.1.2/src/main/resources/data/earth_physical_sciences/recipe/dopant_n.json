@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "earth_core:fertilizer_blend",
-    "earth_core:fertilizer_blend",
-    "earth_core:sulfuric_acid"
+    "minecraft:bone_meal",
+    "minecraft:bone_meal",
+    "minecraft:magma_cream"
   ],
   "result": {
     "id": "earth_physical_sciences:dopant",

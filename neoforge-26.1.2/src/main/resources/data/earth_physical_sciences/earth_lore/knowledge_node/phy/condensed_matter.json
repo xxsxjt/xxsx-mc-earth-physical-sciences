@@ -23,15 +23,15 @@
   "research": {
     "items": [
       {
-        "ingredient": "earth_core:gem_cut",
+        "ingredient": "minecraft:emerald",
         "count": 2
       },
       {
-        "ingredient": "earth_core:refined_copper",
+        "ingredient": "minecraft:copper_ingot",
         "count": 4
       },
       {
-        "ingredient": "earth_core:salt",
+        "ingredient": "minecraft:sugar",
         "count": 4
       }
     ],

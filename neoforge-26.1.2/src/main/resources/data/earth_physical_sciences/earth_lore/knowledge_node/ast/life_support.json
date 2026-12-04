@@ -42,11 +42,11 @@
         "count": 8
       },
       {
-        "ingredient": "earth_core:activated_carbon",
+        "ingredient": "minecraft:charcoal",
         "count": 4
       },
       {
-        "ingredient": "earth_core:stainless_steel",
+        "ingredient": "minecraft:iron_block",
         "count": 4
       }
     ],

@@ -1,11 +1,11 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "earth_core:heavy_copper_power_cable",
-    "earth_core:heavy_copper_power_cable",
-    "earth_core:heavy_copper_power_cable",
-    "earth_core:heavy_copper_power_cable",
-    "earth_core:grid_switchgear"
+    "minecraft:copper_block",
+    "minecraft:copper_block",
+    "minecraft:copper_block",
+    "minecraft:copper_block",
+    "minecraft:lever"
   ],
   "result": {
     "id": "earth_physical_sciences:power_bus",

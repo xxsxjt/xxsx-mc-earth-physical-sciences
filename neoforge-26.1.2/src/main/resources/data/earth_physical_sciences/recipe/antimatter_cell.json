@@ -9,7 +9,7 @@
       "SHS"
     ],
     "key": {
-      "S": "earth_core:stainless_steel",
+      "S": "minecraft:iron_block",
       "H": "earth_physical_sciences:high_density_cell",
       "D": "earth_physical_sciences:dewar_flask"
     },

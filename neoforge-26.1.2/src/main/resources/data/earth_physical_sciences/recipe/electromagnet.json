@@ -6,7 +6,7 @@
     "CCC"
   ],
   "key": {
-    "C": "earth_core:refined_copper",
+    "C": "minecraft:copper_ingot",
     "I": "minecraft:iron_block"
   },
   "result": {

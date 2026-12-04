@@ -12,7 +12,7 @@
   ],
   "item_requires": [
     {
-      "made": "earth_core:optical_glass"
+      "made": "minecraft:tinted_glass"
     }
   ],
   "unlocks": [
@@ -36,7 +36,7 @@
   "research": {
     "items": [
       {
-        "ingredient": "earth_core:optical_glass",
+        "ingredient": "minecraft:tinted_glass",
         "count": 4
       },
       {
@@ -44,7 +44,7 @@
         "count": 4
       },
       {
-        "ingredient": "earth_core:silver",
+        "ingredient": "minecraft:iron_nugget",
         "count": 1
       }
     ],

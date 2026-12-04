@@ -10,7 +10,7 @@
     ],
     "key": {
       "Y": "earth_physical_sciences:superconductor_coil",
-      "S": "earth_core:stainless_steel",
+      "S": "minecraft:iron_block",
       "V": "earth_physical_sciences:vacuum_pump"
     },
     "result": {

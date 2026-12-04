@@ -32,11 +32,11 @@
   "research": {
     "items": [
       {
-        "ingredient": "earth_core:stainless_steel",
+        "ingredient": "minecraft:iron_block",
         "count": 4
       },
       {
-        "ingredient": "earth_core:copper_power_cable",
+        "ingredient": "minecraft:lightning_rod",
         "count": 4
       },
       {

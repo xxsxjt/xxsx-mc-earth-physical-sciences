@@ -6,11 +6,11 @@
     "SCS"
   ],
   "key": {
-    "L": "earth_core:lead",
+    "L": "minecraft:deepslate",
     "T": "earth_physical_sciences:xray_tube",
     "G": "earth_physical_sciences:ground_lens",
-    "S": "earth_core:steel",
-    "C": "earth_core:copper_power_cable"
+    "S": "minecraft:iron_ingot",
+    "C": "minecraft:lightning_rod"
   },
   "result": {
     "id": "earth_physical_sciences:xray_diffractometer",

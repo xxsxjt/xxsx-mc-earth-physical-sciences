@@ -6,8 +6,8 @@
     "S S"
   ],
   "key": {
-    "S": "earth_core:steel",
-    "C": "earth_core:refined_copper"
+    "S": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot"
   },
   "result": {
     "id": "earth_physical_sciences:antenna_mast",

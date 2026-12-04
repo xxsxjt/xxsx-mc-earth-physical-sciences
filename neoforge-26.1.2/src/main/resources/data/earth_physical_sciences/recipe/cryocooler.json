@@ -6,8 +6,8 @@
     "SSS"
   ],
   "key": {
-    "S": "earth_core:stainless_steel",
-    "C": "earth_core:copper_power_cable",
+    "S": "minecraft:iron_block",
+    "C": "minecraft:lightning_rod",
     "P": "minecraft:piston",
     "D": "earth_physical_sciences:dewar_flask"
   },

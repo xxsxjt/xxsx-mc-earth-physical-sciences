@@ -8,9 +8,9 @@
   "key": {
     "L": "earth_physical_sciences:ground_lens",
     "C": "earth_physical_sciences:circuit_board",
-    "M": "earth_core:machine_vision_camera",
-    "P": "earth_core:plc_controller",
-    "S": "earth_core:stainless_steel"
+    "M": "minecraft:spyglass",
+    "P": "minecraft:comparator",
+    "S": "minecraft:iron_block"
   },
   "result": {
     "id": "earth_physical_sciences:wafer_fab",

@@ -1,8 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "earth_core:hydrochloric_acid",
-    "earth_core:nitric_acid"
+    "minecraft:blaze_powder",
+    "minecraft:gunpowder"
   ],
   "result": {
     "id": "earth_physical_sciences:etchant",

@@ -6,8 +6,8 @@
     "AMA"
   ],
   "key": {
-    "A": "earth_core:aluminium_alloy",
-    "M": "earth_core:mineral_wool"
+    "A": "minecraft:quartz_block",
+    "M": "minecraft:white_wool"
   },
   "result": {
     "id": "earth_physical_sciences:propellant_tank",

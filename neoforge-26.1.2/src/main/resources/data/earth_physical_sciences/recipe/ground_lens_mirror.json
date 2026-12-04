@@ -1,8 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "earth_core:optical_glass",
-    "earth_core:silver"
+    "minecraft:tinted_glass",
+    "minecraft:iron_nugget"
   ],
   "result": {
     "id": "earth_physical_sciences:ground_lens",

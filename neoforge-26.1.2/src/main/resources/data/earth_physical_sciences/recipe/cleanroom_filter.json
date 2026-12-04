@@ -6,8 +6,8 @@
     "SMS"
   ],
   "key": {
-    "S": "earth_core:steel",
-    "M": "earth_core:mineral_wool",
+    "S": "minecraft:iron_ingot",
+    "M": "minecraft:white_wool",
     "P": "minecraft:piston"
   },
   "result": {

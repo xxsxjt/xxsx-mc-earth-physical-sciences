@@ -6,10 +6,10 @@
     "T T"
   ],
   "key": {
-    "I": "earth_core:inconel",
+    "I": "minecraft:crying_obsidian",
     "P": "minecraft:piston",
-    "C": "earth_core:refined_copper",
-    "T": "earth_core:titanium_alloy"
+    "C": "minecraft:copper_ingot",
+    "T": "minecraft:netherite_scrap"
   },
   "result": {
     "id": "earth_physical_sciences:rocket_engine",

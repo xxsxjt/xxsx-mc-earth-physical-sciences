@@ -6,11 +6,11 @@
     "ALA"
   ],
   "key": {
-    "A": "earth_core:aluminium",
-    "L": "earth_core:lithium_salt",
-    "N": "earth_core:nickel",
-    "K": "earth_core:coke",
-    "O": "earth_core:cobalt"
+    "A": "minecraft:quartz",
+    "L": "minecraft:glowstone_dust",
+    "N": "minecraft:raw_iron",
+    "K": "minecraft:coal",
+    "O": "minecraft:lapis_lazuli"
   },
   "result": {
     "id": "earth_physical_sciences:high_density_cell",

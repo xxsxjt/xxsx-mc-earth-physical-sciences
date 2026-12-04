@@ -6,10 +6,10 @@
     "CBC"
   ],
   "key": {
-    "C": "earth_core:copper_power_cable",
+    "C": "minecraft:lightning_rod",
     "B": "earth_physical_sciences:circuit_board",
     "R": "minecraft:redstone",
-    "X": "earth_core:redstone_io_gateway"
+    "X": "minecraft:observer"
   },
   "result": {
     "id": "earth_physical_sciences:bus_bridge",
