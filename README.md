@@ -1,8 +1,17 @@
-# Earth: Physical Sciences (地球：物理科学)
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-Minecraft 26.1.2 (NeoForge) 地球系列学科扩展：物理学（PHY）、电子与计算（CMP）、天文与航天（AST）、远未来（FUT）。
+# Earth: Physical Sciences (`earth_physical_sciences`)
 
-- Mod ID: `earth_physical_sciences`
-- 版本: `0.1.0`
-- 强依赖: `earth_lore` (`[0.1.0,)`), `earth_core` (`[0.2.0,)`)
+Minecraft `26.1.2` (NeoForge) Earth-series discipline expansion covering **Physics (`PHY`)**, **Electronics & Computing (`CMP`)**, **Astronomy & Aerospace (`AST`)**, and **Far Future (`FUT`)**.
 
+- **Mod ID**: `earth_physical_sciences`
+- **Version**: `0.1.0`
+- **Required Dependencies**: `earth_lore` (`[0.1.0,)`), `earth_core` (`[0.2.0,)`)
+
+## Governance & Compliance
+
+- [NOTICE.md](./NOTICE.md) — Original authorship, public API/format references & non-affiliation notice
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — Contribution & bilingual documentation guidelines
+- [SECURITY.md](./SECURITY.md) — Security policy & issue reporting
+- [CHANGELOG.md](./CHANGELOG.md) — Version history
+- [LICENSE](./LICENSE) — GNU AGPLv3
