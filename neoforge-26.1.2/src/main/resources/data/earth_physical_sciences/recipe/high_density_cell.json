@@ -1,13 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ALA",
+    "ACA",
     "NKO",
-    "ALA"
+    "ACA"
   ],
   "key": {
     "A": "minecraft:quartz",
-    "L": "minecraft:glowstone_dust",
+    "C": "minecraft:copper_ingot",
     "N": "minecraft:raw_iron",
     "K": "minecraft:coal",
     "O": "minecraft:lapis_lazuli"

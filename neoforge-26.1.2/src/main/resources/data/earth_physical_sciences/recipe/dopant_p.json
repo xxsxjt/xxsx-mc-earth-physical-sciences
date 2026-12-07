@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "minecraft:bone_meal",
-    "minecraft:blaze_powder"
+    "minecraft:charcoal"
   ],
   "result": {
     "id": "earth_physical_sciences:dopant",

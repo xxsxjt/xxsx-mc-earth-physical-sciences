@@ -1,8 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "minecraft:blaze_powder",
-    "minecraft:gunpowder"
+    "minecraft:quartz",
+    "minecraft:gunpowder",
+    "minecraft:clay_ball"
   ],
   "result": {
     "id": "earth_physical_sciences:etchant",
