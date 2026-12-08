@@ -20,7 +20,7 @@ public final class PhysicalMenus {
         private final ContainerData data;
 
         public PhysicalMachineMenu(int containerId, Inventory playerInventory) {
-            this(containerId, playerInventory, new SimpleContainer(6), new SimpleContainerData(4));
+            this(containerId, playerInventory, new SimpleContainer(6), new SimpleContainerData(5));
         }
 
         public PhysicalMachineMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
@@ -28,10 +28,23 @@ public final class PhysicalMenus {
             this.container = container;
             this.data = data;
 
-            for (int i = 0; i < 6; i++) {
-                this.addSlot(new Slot(container, i, 26 + i * 22, 35));
+            // 3 Input slots (left of progress arrow)
+            int[] inputX = {30, 49, 68};
+            for (int i = 0; i < 3; i++) {
+                this.addSlot(new Slot(container, i, inputX[i], 34));
+            }
+            // 3 Output slots (right of progress arrow — extract-only)
+            int[] outputX = {115, 134, 153};
+            for (int i = 0; i < 3; i++) {
+                this.addSlot(new Slot(container, 3 + i, outputX[i], 34) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return false;
+                    }
+                });
             }
 
+            // Standard Vanilla+ player inventory (3x9 + hotbar)
             for (int row = 0; row < 3; row++) {
                 for (int col = 0; col < 9; col++) {
                     this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
@@ -40,7 +53,6 @@ public final class PhysicalMenus {
             for (int col = 0; col < 9; col++) {
                 this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
             }
-
             this.addDataSlots(data);
         }
 
@@ -48,6 +60,7 @@ public final class PhysicalMenus {
         public int getMaxProgress() { return Math.max(1, data.get(1)); }
         public int getEnergy() { return data.get(2); }
         public int getMaxEnergy() { return Math.max(1, data.get(3)); }
+        public int getFaultCode() { return data.getCount() > 4 ? data.get(4) : 0; }
 
         @Override
         public ItemStack quickMoveStack(Player player, int index) {
@@ -60,7 +73,7 @@ public final class PhysicalMenus {
                     if (!this.moveItemStackTo(stackInSlot, 6, this.slots.size(), true)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (!this.moveItemStackTo(stackInSlot, 0, 6, false)) {
+                } else if (!this.moveItemStackTo(stackInSlot, 0, 3, false)) {
                     return ItemStack.EMPTY;
                 }
                 if (stackInSlot.isEmpty()) {

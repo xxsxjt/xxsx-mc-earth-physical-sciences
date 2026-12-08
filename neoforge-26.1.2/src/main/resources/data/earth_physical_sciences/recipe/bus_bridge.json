@@ -8,8 +8,8 @@
   "key": {
     "C": "minecraft:lightning_rod",
     "B": "earth_physical_sciences:circuit_board",
-    "R": "minecraft:redstone",
-    "X": "minecraft:observer"
+    "R": "minecraft:copper_ingot",
+    "X": "minecraft:quartz_block"
   },
   "result": {
     "id": "earth_physical_sciences:bus_bridge",

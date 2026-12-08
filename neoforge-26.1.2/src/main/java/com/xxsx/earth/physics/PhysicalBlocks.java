@@ -163,7 +163,7 @@ public final class PhysicalBlocks {
         public LaunchPadBlock(BlockBehaviour.Properties p) { super(p, "launch_pad", true); }
     }
     public static class CrewCapsuleBlock extends BaseMachineBlock {
-        public CrewCapsuleBlock(BlockBehaviour.Properties p) { super(p, "crew_capsule", false); }
+        public CrewCapsuleBlock(BlockBehaviour.Properties p) { super(p, "crew_capsule", true); }
     }
     public static class GroundStationBlock extends BaseMachineBlock {
         public GroundStationBlock(BlockBehaviour.Properties p) { super(p, "ground_station", true); }

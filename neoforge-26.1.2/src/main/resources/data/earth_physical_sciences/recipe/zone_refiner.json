@@ -9,7 +9,7 @@
     "S": "minecraft:iron_block",
     "C": "minecraft:copper_block",
     "G": "minecraft:glass",
-    "T": "minecraft:redstone_block"
+    "T": "minecraft:quartz_block"
   },
   "result": {
     "id": "earth_physical_sciences:zone_refiner",

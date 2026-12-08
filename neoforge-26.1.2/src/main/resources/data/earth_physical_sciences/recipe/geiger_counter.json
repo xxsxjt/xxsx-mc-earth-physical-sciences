@@ -9,7 +9,7 @@
     "V": "earth_physical_sciences:vacuum_tube",
     "A": "earth_physical_sciences:argon",
     "S": "minecraft:iron_ingot",
-    "R": "minecraft:redstone"
+    "R": "minecraft:copper_ingot"
   },
   "result": {
     "id": "earth_physical_sciences:geiger_counter",

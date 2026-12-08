@@ -9,7 +9,7 @@
     "C": "minecraft:lightning_rod",
     "A": "minecraft:lightning_rod",
     "V": "earth_physical_sciences:vacuum_tube",
-    "R": "minecraft:redstone",
+    "R": "minecraft:quartz",
     "S": "minecraft:iron_ingot"
   },
   "result": {

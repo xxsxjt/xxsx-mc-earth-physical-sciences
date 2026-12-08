@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "earth_physical_sciences:echo_sounder",
-    "minecraft:redstone"
+    "minecraft:copper_ingot"
   ],
   "result": {
     "id": "earth_physical_sciences:echo_sounder",

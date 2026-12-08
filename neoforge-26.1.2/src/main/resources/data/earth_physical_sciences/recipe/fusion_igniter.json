@@ -11,7 +11,7 @@
     "key": {
       "Y": "earth_physical_sciences:superconductor_coil",
       "C": "minecraft:copper_block",
-      "T": "minecraft:redstone_block",
+      "T": "minecraft:amethyst_block",
       "M": "earth_physical_sciences:mainframe"
     },
     "result": {

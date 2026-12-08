@@ -3,12 +3,16 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
-version = '0.2.4'
+version = '0.3.0'
 group = 'com.xxsx.earth.physics'
 
 repositories {
     mavenLocal()
     mavenCentral()
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+    }
 }
 
 base {
@@ -25,7 +29,6 @@ sourceSets {
 
 neoForge {
     version = '26.1.2.124'
-
     runs {
         client {
             client()
@@ -34,7 +37,6 @@ neoForge {
             server()
         }
     }
-
     mods {
         earth_physical_sciences {
             sourceSet(sourceSets.main)
@@ -58,6 +60,7 @@ dependencies {
         '/app/applet/deliverables/earth-lore-neoforge-26.1.2-beta.jar'
     ]))
     compileOnly sourceSets.ipnApi.output
+    compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.53.0.112'
     testCompileOnly sourceSets.ipnApi.output
     testRuntimeOnly sourceSets.ipnApi.output
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
@@ -77,9 +80,19 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-
 jar {
     archiveFileName = "${base.archivesName.get()}-beta.jar"
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+    from('../LICENSE') { into 'META-INF' }
+    manifest {
+        attributes([
+            'Specification-Title'     : 'earth_physical_sciences',
+            'Specification-Vendor'    : 'xxsx',
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : project.name,
+            'Implementation-Version'  : project.version,
+            'Implementation-Vendor'   : 'xxsx'
+        ])
+    }
 }

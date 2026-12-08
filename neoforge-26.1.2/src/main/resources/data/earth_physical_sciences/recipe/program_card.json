@@ -8,7 +8,7 @@
   "key": {
     "P": "minecraft:paper",
     "C": "earth_physical_sciences:circuit_board",
-    "R": "minecraft:redstone"
+    "R": "minecraft:copper_ingot"
   },
   "result": {
     "id": "earth_physical_sciences:program_card",

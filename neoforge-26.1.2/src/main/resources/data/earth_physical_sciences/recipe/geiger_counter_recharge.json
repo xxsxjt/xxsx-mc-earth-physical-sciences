@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "earth_physical_sciences:geiger_counter",
-    "minecraft:redstone"
+    "minecraft:copper_ingot"
   ],
   "result": {
     "id": "earth_physical_sciences:geiger_counter",

@@ -9,7 +9,7 @@
     "E": "earth_physical_sciences:electromagnet",
     "V": "earth_physical_sciences:vacuum_tube",
     "C": "minecraft:copper_block",
-    "X": "minecraft:redstone_block"
+    "X": "minecraft:amethyst_block"
   },
   "result": {
     "id": "earth_physical_sciences:cyclotron",
