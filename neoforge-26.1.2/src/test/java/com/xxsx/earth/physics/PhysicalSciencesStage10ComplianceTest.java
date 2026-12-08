@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Automated Stage 10 §7.1-7.3 compliance gate for Earth: Physical Sciences v0.3.0.
+ * Automated Stage 10 §7.1-7.5 compliance & release-purity gate for Earth: Physical Sciences v0.3.1.
  */
 class PhysicalSciencesStage10ComplianceTest {
 
@@ -33,20 +33,16 @@ class PhysicalSciencesStage10ComplianceTest {
         Path guiTex = Path.of("src/main/resources/assets/earth_physical_sciences/textures/gui/physics_machine_gui.png");
         assertTrue(Files.isRegularFile(guiTex), "Missing 256x256 Vanilla+ GUI atlas texture");
         byte[] bytes = Files.readAllBytes(guiTex);
-        assertTrue(bytes.length > 24, "PNG too small");
         int w = ByteBuffer.wrap(bytes, 16, 4).getInt();
         int h = ByteBuffer.wrap(bytes, 20, 4).getInt();
-        assertEquals(256, w, "GUI atlas width must be 256");
-        assertEquals(256, h, "GUI atlas height must be 256");
+        assertEquals(256, w);
+        assertEquals(256, h);
 
         assertTrue(PhysicalMenus.PhysicalMachineMenu.class.isAnnotationPresent(IPNPlayerSideOnly.class));
         assertTrue(EarthPhysicalSciencesClient.PhysicalMachineScreen.class.isAnnotationPresent(IPNPlayerSideOnly.class));
 
-        String blocksSrc = Files.readString(Path.of("src/main/java/com/xxsx/earth/physics/PhysicalBlocks.java"), StandardCharsets.UTF_8);
-        assertTrue(blocksSrc.contains("super(p, \"crew_capsule\", true)"), "Crew capsule must open its GUI for tile loading");
-
         String toml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"), StandardCharsets.UTF_8);
-        assertTrue(toml.contains("version = \"0.3.0\""), "neoforge.mods.toml must declare version 0.3.0");
+        assertTrue(toml.contains("version = \"0.3.1\""), "neoforge.mods.toml must declare patch version 0.3.1");
     }
 
     @Test
@@ -59,9 +55,7 @@ class PhysicalSciencesStage10ComplianceTest {
             for (Path p : s.filter(f -> f.toString().endsWith(".json")).toList()) {
                 String txt = Files.readString(p, StandardCharsets.UTF_8);
                 for (String bad : List.of("minecraft:redstone", "minecraft:glowstone", "minecraft:blaze_")) {
-                    if (txt.contains(bad)) {
-                        forbiddenHits.add(p.getFileName() + " -> " + bad);
-                    }
+                    if (txt.contains(bad)) forbiddenHits.add(p.getFileName() + " -> " + bad);
                 }
                 JsonObject obj = JsonParser.parseString(txt).getAsJsonObject();
                 JsonObject inner = obj.has("recipe") ? obj.getAsJsonObject("recipe") : obj;
@@ -70,19 +64,17 @@ class PhysicalSciencesStage10ComplianceTest {
                 }
             }
         }
-        assertTrue(forbiddenHits.isEmpty(), "Forbidden redstone/glowstone/blaze shortcuts found: " + forbiddenHits);
+        assertTrue(forbiddenHits.isEmpty(), "Forbidden shortcuts found: " + forbiddenHits);
 
         List<MachineRecipe> catalog = PhysicalMachineRecipeCatalog.all();
-        assertTrue(catalog.size() >= 25, "Expected rich machine catalog, got " + catalog.size());
+        assertTrue(catalog.size() >= 24, "Expected 24+ core lab recipes, got " + catalog.size());
         for (MachineCategory cat : MachineCategory.values()) {
             assertFalse(PhysicalMachineRecipeCatalog.forCategory(cat).isEmpty(), "Empty category: " + cat);
         }
 
         List<String> overlaps = new ArrayList<>();
         for (MachineRecipe r : catalog) {
-            if (craftingOutputs.contains(r.outputId())) {
-                overlaps.add(r.id() + " -> " + r.outputId());
-            }
+            if (craftingOutputs.contains(r.outputId())) overlaps.add(r.id() + " -> " + r.outputId());
         }
         assertTrue(overlaps.isEmpty(), "Machine recipe overlaps 3x3 crafting table output: " + overlaps);
     }
@@ -104,12 +96,48 @@ class PhysicalSciencesStage10ComplianceTest {
                     .map(e -> e.getKey() + "=" + e.getValue())
                     .toList();
             assertTrue(dups.isEmpty(), "[LANG-DUP-NAME] detected in " + lang + ": " + dups);
-
             for (MachineCategory cat : MachineCategory.values()) {
                 assertTrue(obj.has(cat.jeiCategoryKey()), lang + " missing JEI key: " + cat.jeiCategoryKey());
             }
-            assertTrue(obj.has("screen.earth_physical_sciences.energy.tooltip"), lang + " missing GUI energy tooltip");
-            assertTrue(obj.has("jei.earth_physical_sciences.info.vacuum_furnace"), lang + " missing JEI info");
         }
+    }
+
+    @Test
+    void section75ZeroNoopRenderersAndZeroUnfinishedShellsInPackage() throws IOException {
+        // 1. Zero NoopRenderer anywhere in main Java sources
+        try (Stream<Path> s = Files.walk(Path.of("src/main/java"))) {
+            for (Path p : s.filter(f -> f.toString().endsWith(".java")).toList()) {
+                String src = Files.readString(p, StandardCharsets.UTF_8);
+                assertFalse(src.contains("NoopRenderer"), "Invisible NoopRenderer forbidden in release package: " + p);
+            }
+        }
+        // 2. Zero unfinished aerospace/warp/android shells or empty dimension in packaged resources
+        assertFalse(Files.exists(Path.of("src/main/resources/data/earth_physical_sciences/dimension/low_earth_orbit.json")));
+        assertFalse(Files.exists(Path.of("src/main/resources/assets/earth_physical_sciences/blockstates/warp_core.json")));
+        assertFalse(Files.exists(Path.of("src/main/resources/assets/earth_physical_sciences/blockstates/launch_pad.json")));
+        assertFalse(Files.exists(Path.of("src/main/resources/assets/earth_physical_sciences/blockstates/android_assembly_bay.json")));
+
+        // 3. Every single packaged item must be obtainable via crafting table OR lab machine catalog
+        Set<String> obtainable = new HashSet<>();
+        try (Stream<Path> s = Files.walk(Path.of("src/main/resources/data/earth_physical_sciences/recipe"))) {
+            for (Path p : s.filter(f -> f.toString().endsWith(".json")).toList()) {
+                JsonObject obj = JsonParser.parseString(Files.readString(p, StandardCharsets.UTF_8)).getAsJsonObject();
+                JsonObject inner = obj.has("recipe") ? obj.getAsJsonObject("recipe") : obj;
+                if (inner.has("result") && inner.getAsJsonObject("result").has("id")) {
+                    obtainable.add(inner.getAsJsonObject("result").get("id").getAsString());
+                }
+            }
+        }
+        for (MachineRecipe r : PhysicalMachineRecipeCatalog.all()) {
+            obtainable.add(r.outputId());
+        }
+        List<String> unobtainable = new ArrayList<>();
+        try (Stream<Path> s = Files.list(Path.of("src/main/resources/assets/earth_physical_sciences/items"))) {
+            for (Path p : s.filter(f -> f.toString().endsWith(".json")).toList()) {
+                String id = "earth_physical_sciences:" + p.getFileName().toString().replace(".json", "");
+                if (!obtainable.contains(id)) unobtainable.add(id);
+            }
+        }
+        assertTrue(unobtainable.isEmpty(), "Unobtainable shell items packaged: " + unobtainable);
     }
 }

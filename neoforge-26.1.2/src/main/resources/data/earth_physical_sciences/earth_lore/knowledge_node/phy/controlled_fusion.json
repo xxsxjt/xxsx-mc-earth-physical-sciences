@@ -14,26 +14,7 @@
     }
   ],
   "item_requires": [],
-  "unlocks": [
-    {
-      "block": "earth_physical_sciences:fusion_igniter"
-    },
-    {
-      "item": "earth_physical_sciences:fusion_igniter"
-    },
-    {
-      "recipe": "earth_physical_sciences:fusion_igniter"
-    },
-    {
-      "block": "earth_physical_sciences:plasma_containment"
-    },
-    {
-      "item": "earth_physical_sciences:plasma_containment"
-    },
-    {
-      "recipe": "earth_physical_sciences:plasma_containment"
-    }
-  ],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

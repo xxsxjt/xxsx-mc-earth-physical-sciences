@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Pure-Java catalog of dedicated laboratory machine recipes for Earth: Physical Sciences.
- * Zero overlap with 3x3 crafting table recipes (§7.2); shared by BlockEntity ticking and optional JEI plugin (§7.3).
+ * Pure-Java catalog of dedicated laboratory machine recipes for Earth: Physical Sciences v0.3.1.
+ * Zero overlap with 3x3 crafting table recipes (§7.2); 100% linked within the complete core slice (§7.5).
  */
 public final class PhysicalMachineRecipeCatalog {
 
@@ -52,16 +52,13 @@ public final class PhysicalMachineRecipeCatalog {
     ) {}
 
     private static final List<MachineRecipe> RECIPES = List.of(
-            // --- Vacuum Furnace (sintering & vacuum glasswork) ---
+            // --- Vacuum Furnace (6 sintering & vacuum glasswork recipes) ---
             new MachineRecipe("vf_carbon_fiber", MachineCategory.VACUUM_FURNACE,
                     List.of(new IngredientSlot("minecraft:coal", 2), new IngredientSlot("minecraft:clay_ball", 1)),
                     "earth_physical_sciences:carbon_fiber", 2, 200, 20, true),
             new MachineRecipe("vf_carbon_composite", MachineCategory.VACUUM_FURNACE,
                     List.of(new IngredientSlot("earth_physical_sciences:carbon_fiber", 2), new IngredientSlot("minecraft:slime_ball", 1)),
                     "earth_physical_sciences:carbon_composite", 1, 220, 25, true),
-            new MachineRecipe("vf_heat_shield_tile", MachineCategory.VACUUM_FURNACE,
-                    List.of(new IngredientSlot("earth_physical_sciences:carbon_composite", 2), new IngredientSlot("minecraft:quartz", 2)),
-                    "earth_physical_sciences:heat_shield_tile", 2, 240, 30, true),
             new MachineRecipe("vf_dewar_flask", MachineCategory.VACUUM_FURNACE,
                     List.of(new IngredientSlot("minecraft:iron_ingot", 2), new IngredientSlot("minecraft:glass", 2)),
                     "earth_physical_sciences:dewar_flask", 1, 160, 15, true),
@@ -75,7 +72,7 @@ public final class PhysicalMachineRecipeCatalog {
                     List.of(new IngredientSlot("earth_physical_sciences:ybco_precursor", 2), new IngredientSlot("earth_physical_sciences:silver_sheath", 2)),
                     "earth_physical_sciences:superconductor_coil", 1, 260, 45, true),
 
-            // --- Cryocooler (cryogenic liquefaction into Dewar Flasks) ---
+            // --- Cryocooler (4 cryogenic liquefaction recipes) ---
             new MachineRecipe("cryo_liquid_nitrogen", MachineCategory.CRYOCOOLER,
                     List.of(new IngredientSlot("earth_physical_sciences:dewar_flask", 1), new IngredientSlot("minecraft:ice", 2)),
                     "earth_physical_sciences:liquid_nitrogen", 1, 200, 35, false),
@@ -89,7 +86,7 @@ public final class PhysicalMachineRecipeCatalog {
                     List.of(new IngredientSlot("earth_physical_sciences:dewar_flask", 1), new IngredientSlot("earth_physical_sciences:helium_gas", 1)),
                     "earth_physical_sciences:liquid_helium", 1, 260, 60, false),
 
-            // --- Zone Refiner (semiconductor boule & germanium purification) ---
+            // --- Zone Refiner (2 semiconductor crystal refining recipes) ---
             new MachineRecipe("zr_patterned_wafer", MachineCategory.ZONE_REFINER,
                     List.of(new IngredientSlot("minecraft:quartz", 2)),
                     "earth_physical_sciences:patterned_wafer", 1, 240, 40, false),
@@ -97,7 +94,7 @@ public final class PhysicalMachineRecipeCatalog {
                     List.of(new IngredientSlot("minecraft:deepslate", 2), new IngredientSlot("minecraft:quartz", 1)),
                     "earth_physical_sciences:germanium", 1, 240, 40, false),
 
-            // --- Wafer Fab (photolithography, semiconductors & photonics) ---
+            // --- Wafer Fab (6 photolithography & photonics recipes) ---
             new MachineRecipe("wf_die", MachineCategory.WAFER_FAB,
                     List.of(new IngredientSlot("earth_physical_sciences:patterned_wafer", 1),
                             new IngredientSlot("earth_physical_sciences:photoresist", 1),
@@ -105,8 +102,7 @@ public final class PhysicalMachineRecipeCatalog {
                     "earth_physical_sciences:die", 2, 220, 50, false),
             new MachineRecipe("wf_transistor", MachineCategory.WAFER_FAB,
                     List.of(new IngredientSlot("earth_physical_sciences:germanium", 1),
-                            new IngredientSlot("earth_physical_sciences:dopant_n", 1),
-                            new IngredientSlot("earth_physical_sciences:dopant_p", 1)),
+                            new IngredientSlot("earth_physical_sciences:dopant", 2)),
                     "earth_physical_sciences:transistor", 2, 180, 35, false),
             new MachineRecipe("wf_laser_diode", MachineCategory.WAFER_FAB,
                     List.of(new IngredientSlot("earth_physical_sciences:die", 1),
@@ -122,20 +118,14 @@ public final class PhysicalMachineRecipeCatalog {
                     "earth_physical_sciences:photonic_waveguide", 1, 240, 60, false),
             new MachineRecipe("wf_photonic_core", MachineCategory.WAFER_FAB,
                     List.of(new IngredientSlot("earth_physical_sciences:photonic_waveguide", 2),
-                            new IngredientSlot("earth_physical_sciences:integrated_circuit", 1)),
+                            new IngredientSlot("earth_physical_sciences:integrated_circuit", 1),
+                            new IngredientSlot("earth_physical_sciences:xray_tube", 1)),
                     "earth_physical_sciences:photonic_core", 1, 280, 80, false),
-            new MachineRecipe("wf_quantum_core", MachineCategory.WAFER_FAB,
-                    List.of(new IngredientSlot("earth_physical_sciences:photonic_core", 1),
-                            new IngredientSlot("earth_physical_sciences:liquid_helium", 1)),
-                    "earth_physical_sciences:quantum_core", 1, 320, 100, false),
 
-            // --- Isotope Separator (gas & isotope centrifugation) ---
+            // --- Isotope Separator (4 gas & isotope centrifugation recipes) ---
             new MachineRecipe("iso_deuterium", MachineCategory.ISOTOPE_SEPARATOR,
                     List.of(new IngredientSlot("minecraft:ice", 4)),
                     "earth_physical_sciences:deuterium", 1, 240, 50, false),
-            new MachineRecipe("iso_tritium", MachineCategory.ISOTOPE_SEPARATOR,
-                    List.of(new IngredientSlot("earth_physical_sciences:deuterium", 2), new IngredientSlot("minecraft:clay_ball", 1)),
-                    "earth_physical_sciences:tritium", 1, 280, 65, false),
             new MachineRecipe("iso_argon", MachineCategory.ISOTOPE_SEPARATOR,
                     List.of(new IngredientSlot("minecraft:gravel", 4)),
                     "earth_physical_sciences:argon", 1, 180, 30, false),
@@ -146,19 +136,16 @@ public final class PhysicalMachineRecipeCatalog {
                     List.of(new IngredientSlot("minecraft:amethyst_shard", 2), new IngredientSlot("minecraft:quartz", 2)),
                     "earth_physical_sciences:rubidium_salt", 1, 220, 40, false),
 
-            // --- Cyclotron (high-energy exotic synthesis) ---
-            new MachineRecipe("cyc_nano_feedstock", MachineCategory.CYCLOTRON,
-                    List.of(new IngredientSlot("earth_physical_sciences:carbon_fiber", 2),
-                            new IngredientSlot("earth_physical_sciences:germanium", 1)),
-                    "earth_physical_sciences:nano_feedstock", 2, 240, 60, false),
-            new MachineRecipe("cyc_metamaterial", MachineCategory.CYCLOTRON,
-                    List.of(new IngredientSlot("earth_physical_sciences:superconductor_coil", 2),
-                            new IngredientSlot("earth_physical_sciences:quantum_core", 1)),
-                    "earth_physical_sciences:metamaterial", 1, 360, 120, false),
-            new MachineRecipe("cyc_stellar_alloy", MachineCategory.CYCLOTRON,
-                    List.of(new IngredientSlot("minecraft:netherite_scrap", 2),
+            // --- Cyclotron (2 high-energy particle synthesis recipes) ---
+            new MachineRecipe("cyc_tritium", MachineCategory.CYCLOTRON,
+                    List.of(new IngredientSlot("earth_physical_sciences:deuterium", 2),
+                            new IngredientSlot("earth_physical_sciences:rubidium_salt", 1)),
+                    "earth_physical_sciences:tritium", 1, 280, 80, false),
+            new MachineRecipe("cyc_quantum_core", MachineCategory.CYCLOTRON,
+                    List.of(new IngredientSlot("earth_physical_sciences:photonic_core", 1),
+                            new IngredientSlot("earth_physical_sciences:liquid_helium", 1),
                             new IngredientSlot("earth_physical_sciences:carbon_composite", 1)),
-                    "earth_physical_sciences:stellar_alloy", 1, 360, 120, false)
+                    "earth_physical_sciences:quantum_core", 1, 340, 110, false)
     );
 
     public static List<MachineRecipe> all() {

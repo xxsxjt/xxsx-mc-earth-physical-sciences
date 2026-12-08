@@ -18,12 +18,6 @@
   "unlocks": [
     {
       "item": "earth_physical_sciences:xray_tube"
-    },
-    {
-      "block": "earth_physical_sciences:xray_diffractometer"
-    },
-    {
-      "item": "earth_physical_sciences:xray_diffractometer"
     }
   ],
   "literature": [

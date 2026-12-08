@@ -32,15 +32,7 @@
   "research": {
     "items": [
       {
-        "ingredient": "earth_physical_sciences:ai_controller",
-        "count": 1
-      },
-      {
         "ingredient": "earth_physical_sciences:photonic_core",
-        "count": 1
-      },
-      {
-        "ingredient": "earth_physical_sciences:mainframe",
         "count": 1
       }
     ],

@@ -11,14 +11,7 @@
     }
   ],
   "item_requires": [],
-  "unlocks": [
-    {
-      "block": "earth_physical_sciences:laser_cutter"
-    },
-    {
-      "item": "earth_physical_sciences:laser_cutter"
-    }
-  ],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

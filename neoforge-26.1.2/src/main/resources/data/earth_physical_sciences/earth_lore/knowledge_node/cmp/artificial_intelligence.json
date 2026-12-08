@@ -11,14 +11,7 @@
     }
   ],
   "item_requires": [],
-  "unlocks": [
-    {
-      "item": "earth_physical_sciences:ai_controller"
-    },
-    {
-      "recipe": "earth_physical_sciences:ai_controller"
-    }
-  ],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

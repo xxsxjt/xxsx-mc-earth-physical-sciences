@@ -11,14 +11,7 @@
     }
   ],
   "item_requires": [],
-  "unlocks": [
-    {
-      "block": "earth_physical_sciences:mainframe"
-    },
-    {
-      "item": "earth_physical_sciences:mainframe"
-    }
-  ],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

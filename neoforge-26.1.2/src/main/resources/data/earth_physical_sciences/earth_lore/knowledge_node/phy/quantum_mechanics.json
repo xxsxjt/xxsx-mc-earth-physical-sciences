@@ -10,16 +10,8 @@
       "all": "earth_physical_sciences:phy/electromagnetism"
     }
   ],
-  "item_requires": [
-    {
-      "held": "earth_physical_sciences:spectroscope"
-    }
-  ],
-  "unlocks": [
-    {
-      "readout": "earth_physical_sciences:spectroscope"
-    }
-  ],
+  "item_requires": [],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

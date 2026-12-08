@@ -55,8 +55,8 @@ public final class PhysicalSciencesJeiPlugin implements IModPlugin {
                 Component.translatable("jei.earth_physical_sciences.info.wafer_fab").withStyle(ChatFormatting.GOLD)
         );
         registration.addItemStackInfo(
-                new ItemStack(EarthPhysicalSciences.CREW_CAPSULE.get()),
-                Component.translatable("jei.earth_physical_sciences.info.crew_capsule").withStyle(ChatFormatting.YELLOW)
+                new ItemStack(EarthPhysicalSciences.CYCLOTRON.get()),
+                Component.translatable("jei.earth_physical_sciences.info.cyclotron").withStyle(ChatFormatting.YELLOW)
         );
     }
 

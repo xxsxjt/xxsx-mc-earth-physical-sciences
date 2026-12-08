@@ -42,7 +42,7 @@ class PhysicalSciencesLoreIntegrationTest {
                 Path.of("src/main/resources/data/earth_physical_sciences/earth_lore/knowledge_node"),
                 "earth_physical_sciences"
         );
-        assertEquals(62, physNodes.size(), "Expected 20 PHY + 16 CMP + 15 AST + 11 FUT = 62 nodes");
+        assertEquals(36, physNodes.size(), "Expected 20 PHY + 16 CMP = 36 complete nodes (AST/FUT quarantined until playable)");
 
         List<NodeDef> eomNodes = loadNodes(resolveSibling("xxsx-mc-earth-core", "earth_core", "earth_core"), "earth_core");
         List<NodeDef> lifeNodes = loadNodes(resolveSibling("xxsx-mc-earth-life-sciences", "earth_life_sciences", "earth_life_sciences"), "earth_life_sciences");
@@ -144,7 +144,7 @@ class PhysicalSciencesLoreIntegrationTest {
                 "earth_physical_sciences:microwave_receiver",
                 "earth_physical_sciences:android_assembly_bay"
         );
-        for (String sub : List.of("phy", "cmp", "ast")) {
+        for (String sub : List.of("phy", "cmp")) {
             try (Stream<Path> s = Files.walk(Path.of("src/main/resources/data/earth_physical_sciences/earth_lore/knowledge_node/" + sub))) {
                 for (Path p : s.filter(f -> f.toString().endsWith(".json")).toList()) {
                     String txt = Files.readString(p, StandardCharsets.UTF_8);
@@ -155,13 +155,11 @@ class PhysicalSciencesLoreIntegrationTest {
             }
         }
 
-        // MC 26.1.2 dimension_type schema regression guard
-        JsonObject dimType = JsonParser.parseString(Files.readString(
-                Path.of("src/main/resources/data/earth_physical_sciences/dimension_type/low_earth_orbit.json"),
-                StandardCharsets.UTF_8
-        )).getAsJsonObject();
-        assertTrue(dimType.has("has_ender_dragon_fight"), "MC 26.1.2 dimension_type requires has_ender_dragon_fight");
-        assertFalse(dimType.has("ultrawarm"), "Legacy 1.21 ultrawarm key must not appear in MC 26.1.2 dimension_type");
+        // v0.3.1 Release Purity: unfinished low_earth_orbit dimension must not be packaged
+        assertFalse(Files.exists(Path.of("src/main/resources/data/earth_physical_sciences/dimension_type/low_earth_orbit.json")),
+                "Unfinished low_earth_orbit dimension_type must not be packaged in v0.3.1");
+        assertFalse(Files.exists(Path.of("src/main/resources/data/earth_physical_sciences/dimension/low_earth_orbit.json")),
+                "Unfinished low_earth_orbit dimension must not be packaged in v0.3.1");
     }
 
     private static Path resolveSibling(String repoDir, String legacyDir, String modId) {

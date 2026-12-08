@@ -8,11 +8,7 @@
     }
   ],
   "item_requires": [],
-  "unlocks": [
-    {
-      "readout": "earth_physical_sciences:xray_diffractometer"
-    }
-  ],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

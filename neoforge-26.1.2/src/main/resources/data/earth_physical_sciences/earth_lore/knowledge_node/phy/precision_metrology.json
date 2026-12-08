@@ -11,14 +11,7 @@
     }
   ],
   "item_requires": [],
-  "unlocks": [
-    {
-      "block": "earth_physical_sciences:atomic_clock"
-    },
-    {
-      "item": "earth_physical_sciences:atomic_clock"
-    }
-  ],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

@@ -11,14 +11,7 @@
     }
   ],
   "item_requires": [],
-  "unlocks": [
-    {
-      "block": "earth_physical_sciences:bus_bridge"
-    },
-    {
-      "item": "earth_physical_sciences:bus_bridge"
-    }
-  ],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

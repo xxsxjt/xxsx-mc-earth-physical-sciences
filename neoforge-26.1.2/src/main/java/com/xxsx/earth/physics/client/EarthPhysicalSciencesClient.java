@@ -8,12 +8,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 
@@ -22,17 +20,12 @@ public final class EarthPhysicalSciencesClient {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(EarthPhysicalSciencesClient::onRegisterScreens);
-        modBus.addListener(EarthPhysicalSciencesClient::onRegisterRenderers);
     }
 
     private static void onRegisterScreens(RegisterMenuScreensEvent event) {
         event.register(EarthPhysicalSciences.PHYSICAL_MACHINE_MENU.get(), PhysicalMachineScreen::new);
     }
 
-    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EarthPhysicalSciences.LAUNCH_VEHICLE.get(), NoopRenderer::new);
-        event.registerEntityRenderer(EarthPhysicalSciences.ANDROID_WORKER.get(), NoopRenderer::new);
-    }
 
     /**
      * Vanilla+ 256x256 Steel & Slate Laboratory GUI screen for Physical Sciences machines.

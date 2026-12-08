@@ -11,20 +11,7 @@
     }
   ],
   "item_requires": [],
-  "unlocks": [
-    {
-      "block": "earth_physical_sciences:radio_transceiver"
-    },
-    {
-      "item": "earth_physical_sciences:radio_transceiver"
-    },
-    {
-      "block": "earth_physical_sciences:antenna_mast"
-    },
-    {
-      "item": "earth_physical_sciences:antenna_mast"
-    }
-  ],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

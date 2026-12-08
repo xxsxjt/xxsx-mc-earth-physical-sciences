@@ -7,16 +7,8 @@
       "all": "earth_physical_sciences:cmp/digital_computing"
     }
   ],
-  "item_requires": [
-    {
-      "made": "earth_physical_sciences:mainframe"
-    }
-  ],
-  "unlocks": [
-    {
-      "item": "earth_physical_sciences:program_card"
-    }
-  ],
+  "item_requires": [],
+  "unlocks": [],
   "literature": [
     "notes"
   ],

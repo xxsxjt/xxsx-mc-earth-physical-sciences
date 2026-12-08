@@ -17,12 +17,6 @@
   ],
   "unlocks": [
     {
-      "block": "earth_physical_sciences:spectroscope"
-    },
-    {
-      "item": "earth_physical_sciences:spectroscope"
-    },
-    {
       "item": "earth_physical_sciences:ground_lens"
     }
   ],

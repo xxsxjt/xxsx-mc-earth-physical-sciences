@@ -11,14 +11,7 @@
     }
   ],
   "item_requires": [],
-  "unlocks": [
-    {
-      "block": "earth_physical_sciences:radar_station"
-    },
-    {
-      "item": "earth_physical_sciences:radar_station"
-    }
-  ],
+  "unlocks": [],
   "literature": [
     "notes"
   ],
