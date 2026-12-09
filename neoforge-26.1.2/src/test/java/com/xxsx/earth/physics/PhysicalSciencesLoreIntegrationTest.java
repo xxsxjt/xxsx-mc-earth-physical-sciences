@@ -155,11 +155,11 @@ class PhysicalSciencesLoreIntegrationTest {
             }
         }
 
-        // v0.3.1 Release Purity: unfinished low_earth_orbit dimension must not be packaged
+        // v0.3.2 Release Purity: unfinished low_earth_orbit dimension must not be packaged
         assertFalse(Files.exists(Path.of("src/main/resources/data/earth_physical_sciences/dimension_type/low_earth_orbit.json")),
-                "Unfinished low_earth_orbit dimension_type must not be packaged in v0.3.1");
+                "Unfinished low_earth_orbit dimension_type must not be packaged in v0.3.2");
         assertFalse(Files.exists(Path.of("src/main/resources/data/earth_physical_sciences/dimension/low_earth_orbit.json")),
-                "Unfinished low_earth_orbit dimension must not be packaged in v0.3.1");
+                "Unfinished low_earth_orbit dimension must not be packaged in v0.3.2");
     }
 
     private static Path resolveSibling(String repoDir, String legacyDir, String modId) {
