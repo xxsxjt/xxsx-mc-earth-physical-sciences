@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Automated Stage 10 §7.1-7.5 compliance & release-purity gate for Earth: Physical Sciences v0.3.2.
+ * Automated Stage 10 §7.1-7.5 compliance & release-purity gate for Earth: Physical Sciences v0.5.0.
  */
 class PhysicalSciencesStage10ComplianceTest {
 
@@ -42,7 +42,7 @@ class PhysicalSciencesStage10ComplianceTest {
         assertTrue(EarthPhysicalSciencesClient.PhysicalMachineScreen.class.isAnnotationPresent(IPNPlayerSideOnly.class));
 
         String toml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"), StandardCharsets.UTF_8);
-        assertTrue(toml.contains("version = \"0.3.2\""), "neoforge.mods.toml must declare patch version 0.3.2");
+        assertTrue(toml.contains("version = \"0.5.0\""), "neoforge.mods.toml must declare patch version 0.5.0");
     }
 
     @Test

@@ -249,5 +249,20 @@
   "jei.earth_physical_sciences.info.wafer_fab": "Etches patterned wafers and doped germanium into semiconductor dies, transistors, laser diodes, solar cells, photonic cores, and quantum cores.",
   "jei.earth_physical_sciences.info.cyclotron": "High-energy particle accelerator synthesizing Tritium and Quantum Cores from Cryogenic Helium, Photonic Cores, and Carbon Composite.",
   "message.earth_physical_sciences.tritium_charge": "Betavoltaic Tritium cell injected +8,000 EOU into the machine.",
-  "message.earth_physical_sciences.quantum_overclock": "Quantum Core calibrated the machine to Masterwork grade!"
+  "message.earth_physical_sciences.quantum_overclock": "Quantum Core calibrated the machine to Masterwork grade!",
+  "message.earth_physical_sciences.magnet_pull": "Electromagnetic Pulse pulled %s dropped item(s) to the coil!",
+  "message.earth_physical_sciences.cryo_shield": "Cryogenic Flash-Cool granted 60s Fire Resistance!",
+  "message.earth_physical_sciences.cyclotron_overdrive": "Cyclotron Resonance granted Haste II & Speed!",
+  "advancement.earth_physical_sciences.root.title": "Photovoltaic Age",
+  "advancement.earth_physical_sciences.root.desc": "Place a tilted Photovoltaic Panel to harvest solar energy.",
+  "advancement.earth_physical_sciences.electromagnet.title": "Solenoid Field",
+  "advancement.earth_physical_sciences.electromagnet.desc": "Build an Electromagnet (Shift+Right-Click to pull nearby items).",
+  "advancement.earth_physical_sciences.vacuum_pump.title": "High Vacuum",
+  "advancement.earth_physical_sciences.vacuum_pump.desc": "Construct a rotary Vacuum Pump.",
+  "advancement.earth_physical_sciences.cryocooler.title": "Near Absolute Zero",
+  "advancement.earth_physical_sciences.cryocooler.desc": "Assemble a liquid-helium Cryocooler.",
+  "advancement.earth_physical_sciences.wafer_fab.title": "Silicon Lithography",
+  "advancement.earth_physical_sciences.wafer_fab.desc": "Construct a cleanroom Wafer Fab.",
+  "advancement.earth_physical_sciences.cyclotron.title": "Particle Frontier",
+  "advancement.earth_physical_sciences.cyclotron.desc": "Build a Cyclotron particle accelerator."
 }

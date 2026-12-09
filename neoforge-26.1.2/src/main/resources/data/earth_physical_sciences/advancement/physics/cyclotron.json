@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_physical_sciences:cyclotron"
+    },
+    "title": {
+      "translate": "advancement.earth_physical_sciences.cyclotron.title"
+    },
+    "description": {
+      "translate": "advancement.earth_physical_sciences.cyclotron.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_physical_sciences:cyclotron"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_physical_sciences:physics/cryocooler"
+}

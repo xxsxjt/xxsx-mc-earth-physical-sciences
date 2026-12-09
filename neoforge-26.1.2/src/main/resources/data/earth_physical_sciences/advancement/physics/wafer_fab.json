@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_physical_sciences:wafer_fab"
+    },
+    "title": {
+      "translate": "advancement.earth_physical_sciences.wafer_fab.title"
+    },
+    "description": {
+      "translate": "advancement.earth_physical_sciences.wafer_fab.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_physical_sciences:wafer_fab"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_physical_sciences:physics/vacuum_pump"
+}
