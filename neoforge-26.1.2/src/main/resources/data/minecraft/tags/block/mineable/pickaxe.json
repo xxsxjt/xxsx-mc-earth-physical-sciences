@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "earth_physical_sciences:cryocooler",
+    "earth_physical_sciences:cyclotron",
+    "earth_physical_sciences:electromagnet",
+    "earth_physical_sciences:isotope_separator",
+    "earth_physical_sciences:photovoltaic_panel",
+    "earth_physical_sciences:superconducting_cable",
+    "earth_physical_sciences:vacuum_furnace",
+    "earth_physical_sciences:vacuum_pump",
+    "earth_physical_sciences:wafer_fab",
+    "earth_physical_sciences:zone_refiner"
+  ]
+}

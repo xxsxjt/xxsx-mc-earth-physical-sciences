@@ -264,5 +264,12 @@
   "advancement.earth_physical_sciences.wafer_fab.title": "Silicon Lithography",
   "advancement.earth_physical_sciences.wafer_fab.desc": "Construct a cleanroom Wafer Fab.",
   "advancement.earth_physical_sciences.cyclotron.title": "Particle Frontier",
-  "advancement.earth_physical_sciences.cyclotron.desc": "Build a Cyclotron particle accelerator."
+  "advancement.earth_physical_sciences.cyclotron.desc": "Build a Cyclotron particle accelerator.",
+  "tooltip.earth_physical_sciences.device_grade": "Device Grade: %s (%s=%s)",
+  "tooltip.earth_physical_sciences.electromagnet": "Sneak+Right-Click for 14-block Magnetic Loot Pull. Supports Hoppers, Comparator & live 3D display.",
+  "tooltip.earth_physical_sciences.cryocooler": "Sneak+Right-Click for Cryogenic Flash-Cool (60s Fire Resistance). Supports Hoppers & Comparator.",
+  "tooltip.earth_physical_sciences.cyclotron": "Sneak+Right-Click for Particle Overdrive (Haste II + Speed). Supports Hoppers & Comparator.",
+  "msg.earth_physical_sciences.em_pull": "Electromagnet pulse engaged: pulled %s nearby item stack(s) within 14 blocks!",
+  "msg.earth_physical_sciences.cryo_cool": "Cryogenic Flash-Cool: extinguished fire and granted 60s Fire Resistance.",
+  "msg.earth_physical_sciences.cyclotron_overdrive": "Cyclotron Particle Overdrive active: Haste II & Speed (30s)!"
 }

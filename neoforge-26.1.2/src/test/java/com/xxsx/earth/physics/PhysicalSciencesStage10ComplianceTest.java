@@ -42,7 +42,7 @@ class PhysicalSciencesStage10ComplianceTest {
         assertTrue(EarthPhysicalSciencesClient.PhysicalMachineScreen.class.isAnnotationPresent(IPNPlayerSideOnly.class));
 
         String toml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"), StandardCharsets.UTF_8);
-        assertTrue(toml.contains("version = \"0.5.0\""), "neoforge.mods.toml must declare patch version 0.5.0");
+        assertTrue(toml.contains("version = \"0.5.1\""), "neoforge.mods.toml must declare patch version 0.5.0");
     }
 
     @Test

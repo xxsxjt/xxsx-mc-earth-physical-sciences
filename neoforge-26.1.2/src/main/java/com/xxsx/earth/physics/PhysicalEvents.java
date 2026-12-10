@@ -27,7 +27,7 @@ public final class PhysicalEvents {
         ItemStack stack = event.getItemStack();
         PhysicalComponents.DeviceQualityData dq = stack.get(EarthPhysicalSciences.DEVICE_QUALITY.get());
         if (dq != null) {
-            event.getToolTip().add(Component.literal("Grade: " + dq.grade() + " (" + dq.metricKind() + "=" + dq.metric() + ")").withStyle(ChatFormatting.AQUA));
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.device_grade", dq.grade(), dq.metricKind(), dq.metric()).withStyle(ChatFormatting.AQUA));
         }
     }
 

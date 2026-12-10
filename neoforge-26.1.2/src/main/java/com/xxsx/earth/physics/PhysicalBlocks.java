@@ -1,5 +1,11 @@
 package com.xxsx.earth.physics;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import com.xxsx.earth.lore.api.LoreMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,8 +49,29 @@ public final class PhysicalBlocks {
             this.hasMenu = hasMenu;
         }
 
+        private static final VoxelShape DEFAULT_SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 15.0D, 15.0D);
+        private static final VoxelShape PANEL_SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 6.0D, 16.0D);
+
         public String getMachineKind() {
             return machineKind;
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return "photovoltaic_panel".equals(machineKind) ? PANEL_SHAPE : DEFAULT_SHAPE;
+        }
+
+        @Override
+        protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+        @Override
+        protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof PhysicalBlockEntities.PhysicalMachineBlockEntity mbe) {
+                int pSig = (int) Math.round((mbe.getProgressValue() / (double) mbe.getMaxProgressValue()) * 15.0D);
+                return Math.max(pSig, AbstractContainerMenu.getRedstoneSignalFromBlockEntity(be));
+            }
+            return 0;
         }
 
         @Override
@@ -91,6 +118,35 @@ public final class PhysicalBlocks {
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
+            if (player.isShiftKeyDown() && level instanceof ServerLevel sl && player instanceof ServerPlayer sp) {
+                if ("electromagnet".equals(machineKind)) {
+                    var drops = sl.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(14.0D));
+                    int pulled = 0;
+                    for (ItemEntity item : drops) {
+                        item.setPos(sp.getX(), sp.getY() + 0.4D, sp.getZ());
+                        item.setNoPickUpDelay();
+                        pulled++;
+                    }
+                    sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D, 18, 0.5D, 0.4D, 0.5D, 0.1D);
+                    sl.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.7F, 1.45F);
+                    sp.sendSystemMessage(Component.translatable("msg.earth_physical_sciences.em_pull", pulled).withStyle(ChatFormatting.AQUA));
+                    return InteractionResult.CONSUME;
+                } else if ("cryocooler".equals(machineKind)) {
+                    sp.clearFire();
+                    sp.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1200, 0));
+                    sl.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D, 24, 0.5D, 0.5D, 0.5D, 0.05D);
+                    sl.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.5F, 1.6F);
+                    sp.sendSystemMessage(Component.translatable("msg.earth_physical_sciences.cryo_cool").withStyle(ChatFormatting.AQUA));
+                    return InteractionResult.CONSUME;
+                } else if ("cyclotron".equals(machineKind)) {
+                    sp.addEffect(new MobEffectInstance(MobEffects.HASTE, 600, 1));
+                    sp.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 0));
+                    sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, 20, 0.45D, 0.45D, 0.45D, 0.08D);
+                    sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 1.35F);
+                    sp.sendSystemMessage(Component.translatable("msg.earth_physical_sciences.cyclotron_overdrive").withStyle(ChatFormatting.LIGHT_PURPLE));
+                    return InteractionResult.CONSUME;
+                }
+            }
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof PhysicalBlockEntities.PhysicalMachineBlockEntity mbe && player instanceof ServerPlayer sp) {
                 if (hasMenu) {
@@ -103,6 +159,12 @@ public final class PhysicalBlocks {
     }
 
     public static class SuperconductingCableBlock extends Block {
+        private static final VoxelShape CABLE_SHAPE = Block.box(4.0D, 4.0D, 4.0D, 12.0D, 12.0D, 12.0D);
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return CABLE_SHAPE;
+        }
         public static final BooleanProperty COOLED = BooleanProperty.create("cooled");
 
         public SuperconductingCableBlock(BlockBehaviour.Properties properties) {

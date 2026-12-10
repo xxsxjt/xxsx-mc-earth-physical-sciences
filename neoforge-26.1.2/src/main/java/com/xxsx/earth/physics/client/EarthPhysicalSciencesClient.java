@@ -1,5 +1,8 @@
 package com.xxsx.earth.physics.client;
 
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.xxsx.earth.physics.EarthPhysicalSciences;
 import com.xxsx.earth.physics.PhysicalBlockEntities;
 import com.xxsx.earth.physics.PhysicalMenus;
@@ -20,6 +23,23 @@ public final class EarthPhysicalSciencesClient {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(EarthPhysicalSciencesClient::onRegisterScreens);
+        modBus.addListener(EarthPhysicalSciencesClient::onRegisterRenderers);
+        NeoForge.EVENT_BUS.addListener(EarthPhysicalSciencesClient::onItemTooltip);
+    }
+
+    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(EarthPhysicalSciences.PHYSICAL_MACHINE_BE.get(), PhysicsMachineBlockEntityRenderer::new);
+    }
+
+    private static void onItemTooltip(ItemTooltipEvent event) {
+        var stack = event.getItemStack();
+        if (stack.is(EarthPhysicalSciences.ELECTROMAGNET.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.electromagnet").withStyle(ChatFormatting.AQUA));
+        } else if (stack.is(EarthPhysicalSciences.CRYOCOOLER.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.cryocooler").withStyle(ChatFormatting.AQUA));
+        } else if (stack.is(EarthPhysicalSciences.CYCLOTRON.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.cyclotron").withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
     }
 
     private static void onRegisterScreens(RegisterMenuScreensEvent event) {

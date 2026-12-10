@@ -1,5 +1,14 @@
 package com.xxsx.earth.physics;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
+import net.minecraft.world.level.block.Block;
+import org.jetbrains.annotations.Nullable;
 import com.xxsx.earth.core.api.v1.EarthCoreApi;
 import com.xxsx.earth.core.energy.EnergyRegistry;
 import com.xxsx.earth.core.energy.EnergyStorage;
@@ -48,7 +57,7 @@ public final class PhysicalBlockEntities {
         return new ItemStack(item, Math.max(1, count));
     }
 
-    public static class PhysicalMachineBlockEntity extends BlockEntity implements MenuProvider, EnergyStorage {
+    public static class PhysicalMachineBlockEntity extends BlockEntity implements MenuProvider, EnergyStorage, Container {
         private final SimpleContainer items = new SimpleContainer(6) {
             @Override
             public void setChanged() {
@@ -95,6 +104,51 @@ public final class PhysicalBlockEntities {
         public PhysicalMachineBlockEntity(BlockPos pos, BlockState state) {
             super(EarthPhysicalSciences.PHYSICAL_MACHINE_BE.get(), pos, state);
         }
+
+        public ItemStack getDisplayItem() {
+            for (int i = 0; i < items.getContainerSize(); i++) {
+                ItemStack s = items.getItem(i);
+                if (!s.isEmpty()) return s;
+            }
+            return ItemStack.EMPTY;
+        }
+
+        public int getProgressValue() { return progress; }
+        public int getMaxProgressValue() { return Math.max(1, maxProgress); }
+
+        public void syncToClient() {
+            if (level != null && !level.isClientSide()) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+
+        @Override
+        public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            return saveWithoutMetadata(registries);
+        }
+
+        @Nullable
+        @Override
+        public Packet<ClientGamePacketListener> getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
+        }
+
+        @Override
+        public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+            if (level != null && !level.isClientSide()) {
+                Containers.dropContents(level, pos, items);
+            }
+            super.preRemoveSideEffects(pos, state);
+        }
+
+        @Override public int getContainerSize() { return items.getContainerSize(); }
+        @Override public boolean isEmpty() { return items.isEmpty(); }
+        @Override public ItemStack getItem(int slot) { return items.getItem(slot); }
+        @Override public ItemStack removeItem(int slot, int amount) { ItemStack r = items.removeItem(slot, amount); syncToClient(); return r; }
+        @Override public ItemStack removeItemNoUpdate(int slot) { return items.removeItemNoUpdate(slot); }
+        @Override public void setItem(int slot, ItemStack stack) { items.setItem(slot, stack); syncToClient(); }
+        @Override public boolean stillValid(Player player) { return Container.stillValidBlockEntity(this, player); }
+        @Override public void clearContent() { items.clearContent(); syncToClient(); }
 
         public String getMachineKind() {
             if (getBlockState().getBlock() instanceof PhysicalBlocks.BaseMachineBlock b) {
