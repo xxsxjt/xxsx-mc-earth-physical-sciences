@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="earth_physical_sciences"
-version = "0.5.2"
+version = "0.5.3"
 displayName="地球：物理科学 (Earth: Physical Sciences)"
 authors="xxsx"
 description='''

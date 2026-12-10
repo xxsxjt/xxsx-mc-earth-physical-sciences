@@ -281,6 +281,69 @@ public final class PhysicalBlockEntities {
                 } else {
                     faultCode = FAULT_IDLE;
                 }
+                if (energyStored > 0) {
+                    long budget = Math.min(120L, energyStored);
+                    for (Direction dir : Direction.values()) {
+                        if (budget <= 0L) break;
+                        BlockEntity adj = sl.getBlockEntity(worldPosition.relative(dir));
+                        if (adj instanceof EnergyStorage target && target != this && target.canInsert()
+                                && EnergyRegistry.ELECTRICAL_CHARGE_ID.equals(target.energyTypeId())) {
+                            EnergyTransferResult tr = EarthCoreApi.energyTransfer().transferDirect(this, target, budget, false);
+                            if (tr.allowed() && tr.targetInserted() > 0L) {
+                                budget -= tr.targetInserted();
+                            }
+                        }
+                    }
+                }
+                return;
+            }
+            if ("superconducting_cable".equals(kind)) {
+                // Real zero-loss superconducting power conduction across adjacent generators, cables & machines
+                if (energyStored < maxEnergy) {
+                    long want = Math.min(400L, maxEnergy - energyStored);
+                    for (Direction dir : Direction.values()) {
+                        if (want <= 0L) break;
+                        BlockEntity adj = sl.getBlockEntity(worldPosition.relative(dir));
+                        if (adj instanceof EnergyStorage src && src != this && src.canExtract()
+                                && EnergyRegistry.ELECTRICAL_CHARGE_ID.equals(src.energyTypeId())) {
+                            if (adj instanceof PhysicalMachineBlockEntity other && "superconducting_cable".equals(other.getMachineKind())) {
+                                if (other.energyStored <= this.energyStored + 1) continue;
+                                long diff = (other.energyStored - this.energyStored) / 2L;
+                                if (diff <= 0L) continue;
+                                EnergyTransferResult tr = EarthCoreApi.energyTransfer().transferDirect(src, this, Math.min(want, diff), false);
+                                if (tr.allowed() && tr.targetInserted() > 0L) want -= tr.targetInserted();
+                            } else if (!src.canInsert() || (adj instanceof PhysicalMachineBlockEntity gen && "photovoltaic_panel".equals(gen.getMachineKind()))) {
+                                EnergyTransferResult tr = EarthCoreApi.energyTransfer().transferDirect(src, this, want, false);
+                                if (tr.allowed() && tr.targetInserted() > 0L) want -= tr.targetInserted();
+                            }
+                        }
+                    }
+                }
+                if (energyStored > 0) {
+                    long budget = Math.min(400L, energyStored);
+                    for (Direction dir : Direction.values()) {
+                        if (budget <= 0L) break;
+                        BlockEntity adj = sl.getBlockEntity(worldPosition.relative(dir));
+                        if (adj instanceof EnergyStorage target && target != this && target.canInsert()
+                                && EnergyRegistry.ELECTRICAL_CHARGE_ID.equals(target.energyTypeId())) {
+                            if (adj instanceof PhysicalMachineBlockEntity other) {
+                                String okind = other.getMachineKind();
+                                if ("photovoltaic_panel".equals(okind)) continue;
+                                if ("superconducting_cable".equals(okind)) {
+                                    if (this.energyStored <= other.energyStored + 1) continue;
+                                    long diff = (this.energyStored - other.energyStored) / 2L;
+                                    if (diff <= 0L) continue;
+                                    EnergyTransferResult tr = EarthCoreApi.energyTransfer().transferDirect(this, target, Math.min(budget, diff), false);
+                                    if (tr.allowed() && tr.targetInserted() > 0L) budget -= tr.targetInserted();
+                                    continue;
+                                }
+                            }
+                            EnergyTransferResult tr = EarthCoreApi.energyTransfer().transferDirect(this, target, budget, false);
+                            if (tr.allowed() && tr.targetInserted() > 0L) budget -= tr.targetInserted();
+                        }
+                    }
+                }
+                faultCode = energyStored > 0 ? FAULT_RUNNING : FAULT_IDLE;
                 return;
             }
             if ("vacuum_pump".equals(kind)) {

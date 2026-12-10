@@ -272,5 +272,9 @@
   "msg.earth_physical_sciences.em_pull": "Electromagnet pulse engaged: pulled %s nearby item stack(s) within 14 blocks!",
   "msg.earth_physical_sciences.cryo_cool": "Cryogenic Flash-Cool: extinguished fire and granted 60s Fire Resistance.",
   "msg.earth_physical_sciences.cyclotron_overdrive": "Cyclotron Particle Overdrive active: Haste II & Speed (30s)!",
-  "msg.earth_physical_sciences.ability_cooldown": "Field emitter recharging—ready in %ss."
+  "msg.earth_physical_sciences.ability_cooldown": "Field emitter recharging—ready in %ss.",
+  "tooltip.earth_physical_sciences.photovoltaic_panel": "Generates solar power under open sky and actively pushes electricity to adjacent cables & machines.",
+  "tooltip.earth_physical_sciences.superconducting_cable": "Zero-loss superconducting conduit: relays power from Steam Turbines & Solar Panels to Physics, Life Sciences & Chemistry machines.",
+  "tooltip.earth_physical_sciences.vacuum_pump": "Supplies an active vacuum port to adjacent Vacuum Furnaces and Wafer Fabs while powered.",
+  "tooltip.earth_physical_sciences.hopper_grid": "Supports cross-mod grid power, directional Hoppers (top/sides in, bottom out), and live Redstone Comparators."
 }

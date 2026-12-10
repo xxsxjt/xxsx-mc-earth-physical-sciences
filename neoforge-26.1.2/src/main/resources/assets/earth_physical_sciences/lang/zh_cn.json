@@ -272,5 +272,9 @@
   "msg.earth_physical_sciences.em_pull": "电磁脉冲启动：已从 14 格内聚拢 %s 组掉落物！",
   "msg.earth_physical_sciences.cryo_cool": "低温制冷机极寒瞬冷：火焰已扑灭，获得 60 秒抗火保护。",
   "msg.earth_physical_sciences.cyclotron_overdrive": "回旋加速器粒子超频激活：获得急迫 II 与迅捷（30 秒）！",
-  "msg.earth_physical_sciences.ability_cooldown": "设备场域充能中，还需 %s 秒。"
+  "msg.earth_physical_sciences.ability_cooldown": "设备场域充能中，还需 %s 秒。",
+  "tooltip.earth_physical_sciences.photovoltaic_panel": "露天日照发电并主动向邻接超导电缆与电力机台输电（跨模组兼容生科/化学机台）。",
+  "tooltip.earth_physical_sciences.superconducting_cable": "零损耗超导输电网络：自动均衡并传导蒸汽涡轮/光伏板电力至任意邻接物理、生科与化学机台。",
+  "tooltip.earth_physical_sciences.vacuum_pump": "通电运行时为紧邻的真空炉/光刻机提供必需的真空接口。",
+  "tooltip.earth_physical_sciences.hopper_grid": "支持跨模组电网供电与方向漏斗自动化（上/侧进料、底出料）及红石比较器进度输出。"
 }

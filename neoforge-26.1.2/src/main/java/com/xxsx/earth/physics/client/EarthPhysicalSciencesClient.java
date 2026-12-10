@@ -35,10 +35,21 @@ public final class EarthPhysicalSciencesClient {
         var stack = event.getItemStack();
         if (stack.is(EarthPhysicalSciences.ELECTROMAGNET.get().asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.electromagnet").withStyle(ChatFormatting.AQUA));
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.hopper_grid").withStyle(ChatFormatting.GRAY));
         } else if (stack.is(EarthPhysicalSciences.CRYOCOOLER.get().asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.cryocooler").withStyle(ChatFormatting.AQUA));
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.hopper_grid").withStyle(ChatFormatting.GRAY));
         } else if (stack.is(EarthPhysicalSciences.CYCLOTRON.get().asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.cyclotron").withStyle(ChatFormatting.LIGHT_PURPLE));
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.hopper_grid").withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(EarthPhysicalSciences.PHOTOVOLTAIC_PANEL.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.photovoltaic_panel").withStyle(ChatFormatting.GOLD));
+        } else if (stack.is(EarthPhysicalSciences.SUPERCONDUCTING_CABLE.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.superconducting_cable").withStyle(ChatFormatting.AQUA));
+        } else if (stack.is(EarthPhysicalSciences.VACUUM_PUMP.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.vacuum_pump").withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(EarthPhysicalSciences.VACUUM_FURNACE.get().asItem()) || stack.is(EarthPhysicalSciences.ZONE_REFINER.get().asItem()) || stack.is(EarthPhysicalSciences.WAFER_FAB.get().asItem()) || stack.is(EarthPhysicalSciences.ISOTOPE_SEPARATOR.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.hopper_grid").withStyle(ChatFormatting.AQUA));
         }
     }
 
