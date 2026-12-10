@@ -1,5 +1,6 @@
 package com.xxsx.earth.physics;
 
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -57,7 +58,24 @@ public final class PhysicalBlockEntities {
         return new ItemStack(item, Math.max(1, count));
     }
 
-    public static class PhysicalMachineBlockEntity extends BlockEntity implements MenuProvider, EnergyStorage, Container {
+    public static class PhysicalMachineBlockEntity extends BlockEntity implements MenuProvider, EnergyStorage, WorldlyContainer {
+        private static final int[] SLOTS_INPUT = { 0, 1, 2 };
+        private static final int[] SLOTS_OUTPUT = { 3, 4, 5 };
+
+        @Override
+        public int[] getSlotsForFace(Direction side) {
+            return side == Direction.DOWN ? SLOTS_OUTPUT : SLOTS_INPUT;
+        }
+
+        @Override
+        public boolean canPlaceItemThroughFace(int index, ItemStack stack, @Nullable Direction direction) {
+            return direction != Direction.DOWN && index < 3;
+        }
+
+        @Override
+        public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
+            return direction == Direction.DOWN && index >= 3;
+        }
         private final SimpleContainer items = new SimpleContainer(6) {
             @Override
             public void setChanged() {
@@ -119,6 +137,7 @@ public final class PhysicalBlockEntities {
         public void syncToClient() {
             if (level != null && !level.isClientSide()) {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+                level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
             }
         }
 

@@ -23,5 +23,8 @@
       }
     }
   },
-  "parent": "earth_physical_sciences:physics/cryocooler"
+  "parent": "earth_physical_sciences:physics/cryocooler",
+  "rewards": {
+    "experience": 250
+  }
 }

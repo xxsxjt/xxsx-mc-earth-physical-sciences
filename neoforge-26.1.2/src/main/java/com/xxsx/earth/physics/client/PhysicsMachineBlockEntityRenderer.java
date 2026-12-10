@@ -1,5 +1,6 @@
 package com.xxsx.earth.physics.client;
 
+import net.minecraft.world.phys.AABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.xxsx.earth.physics.PhysicalBlockEntities.PhysicalMachineBlockEntity;
@@ -30,6 +31,12 @@ public final class PhysicsMachineBlockEntityRenderer
 
     public PhysicsMachineBlockEntityRenderer(BlockEntityRendererProvider.Context ctx) {
         this.itemModelResolver = ctx.itemModelResolver();
+    }
+
+
+    @Override
+    public AABB getRenderBoundingBox(PhysicalMachineBlockEntity blockEntity) {
+        return new AABB(blockEntity.getBlockPos()).inflate(0.5D, 1.25D, 0.5D);
     }
 
     @Override

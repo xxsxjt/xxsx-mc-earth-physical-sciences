@@ -120,6 +120,13 @@ public final class PhysicalBlocks {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
             if (player.isShiftKeyDown() && level instanceof ServerLevel sl && player instanceof ServerPlayer sp) {
                 if ("electromagnet".equals(machineKind)) {
+                    long now = sl.getGameTime();
+                    long until = sp.getPersistentData().getLongOr("earth_phys_em_cd", 0L);
+                    if (now < until) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.ability_cooldown", Math.max(1L, (until - now + 19L) / 20L)));
+                        return InteractionResult.CONSUME;
+                    }
+                    sp.getPersistentData().putLong("earth_phys_em_cd", now + 100L);
                     var drops = sl.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(14.0D));
                     int pulled = 0;
                     for (ItemEntity item : drops) {
@@ -132,6 +139,13 @@ public final class PhysicalBlocks {
                     sp.sendSystemMessage(Component.translatable("msg.earth_physical_sciences.em_pull", pulled).withStyle(ChatFormatting.AQUA));
                     return InteractionResult.CONSUME;
                 } else if ("cryocooler".equals(machineKind)) {
+                    long now = sl.getGameTime();
+                    long until = sp.getPersistentData().getLongOr("earth_phys_cryo_cd", 0L);
+                    if (now < until) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.ability_cooldown", Math.max(1L, (until - now + 19L) / 20L)));
+                        return InteractionResult.CONSUME;
+                    }
+                    sp.getPersistentData().putLong("earth_phys_cryo_cd", now + 900L);
                     sp.clearFire();
                     sp.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1200, 0));
                     sl.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D, 24, 0.5D, 0.5D, 0.5D, 0.05D);
@@ -139,6 +153,13 @@ public final class PhysicalBlocks {
                     sp.sendSystemMessage(Component.translatable("msg.earth_physical_sciences.cryo_cool").withStyle(ChatFormatting.AQUA));
                     return InteractionResult.CONSUME;
                 } else if ("cyclotron".equals(machineKind)) {
+                    long now = sl.getGameTime();
+                    long until = sp.getPersistentData().getLongOr("earth_phys_cyc_cd", 0L);
+                    if (now < until) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.ability_cooldown", Math.max(1L, (until - now + 19L) / 20L)));
+                        return InteractionResult.CONSUME;
+                    }
+                    sp.getPersistentData().putLong("earth_phys_cyc_cd", now + 600L);
                     sp.addEffect(new MobEffectInstance(MobEffects.HASTE, 600, 1));
                     sp.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 0));
                     sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, 20, 0.45D, 0.45D, 0.45D, 0.08D);

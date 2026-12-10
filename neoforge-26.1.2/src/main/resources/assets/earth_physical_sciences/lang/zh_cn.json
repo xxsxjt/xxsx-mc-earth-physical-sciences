@@ -271,5 +271,6 @@
   "tooltip.earth_physical_sciences.cyclotron": "潜行右键激发【粒子超频】获得急迫 II 与迅捷；支持漏斗、比较器与 3D 高速粒子显示。",
   "msg.earth_physical_sciences.em_pull": "电磁脉冲启动：已从 14 格内聚拢 %s 组掉落物！",
   "msg.earth_physical_sciences.cryo_cool": "低温制冷机极寒瞬冷：火焰已扑灭，获得 60 秒抗火保护。",
-  "msg.earth_physical_sciences.cyclotron_overdrive": "回旋加速器粒子超频激活：获得急迫 II 与迅捷（30 秒）！"
+  "msg.earth_physical_sciences.cyclotron_overdrive": "回旋加速器粒子超频激活：获得急迫 II 与迅捷（30 秒）！",
+  "msg.earth_physical_sciences.ability_cooldown": "设备场域充能中，还需 %s 秒。"
 }
