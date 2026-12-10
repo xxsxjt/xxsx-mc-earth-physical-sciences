@@ -6,7 +6,11 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import com.xxsx.earth.core.energy.EnergyStorage;
 import com.xxsx.earth.lore.api.LoreMachines;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
@@ -118,7 +122,8 @@ public final class PhysicalBlocks {
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
-            if (player.isShiftKeyDown() && level instanceof ServerLevel sl && player instanceof ServerPlayer sp) {
+            if (player.isShiftKeyDown() && level instanceof ServerLevel sl && player instanceof ServerPlayer sp
+                    && level.getBlockEntity(pos) instanceof PhysicalBlockEntities.PhysicalMachineBlockEntity mbe) {
                 if ("electromagnet".equals(machineKind)) {
                     long now = sl.getGameTime();
                     long until = sp.getPersistentData().getLongOr("earth_phys_em_cd", 0L);
@@ -126,17 +131,27 @@ public final class PhysicalBlocks {
                         sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.ability_cooldown", Math.max(1L, (until - now + 19L) / 20L)));
                         return InteractionResult.CONSUME;
                     }
+                    final int cost = 400;
+                    if (mbe.getEnergyStored() < cost) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.need_power", cost, mbe.getEnergyStored()));
+                        sl.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5F, 0.7F);
+                        return InteractionResult.CONSUME;
+                    }
+                    mbe.extractEnergy(cost, false);
+                    mbe.syncToClient();
                     sp.getPersistentData().putLong("earth_phys_em_cd", now + 100L);
-                    var drops = sl.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(14.0D));
+                    String grade = mbe.getDeviceQuality().grade();
+                    double radius = "legendary".equals(grade) ? 18.0D : ("masterwork".equals(grade) ? 16.0D : ("fine".equals(grade) ? 14.0D : 12.0D));
+                    var drops = sl.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(radius));
                     int pulled = 0;
                     for (ItemEntity item : drops) {
-                        item.setPos(sp.getX(), sp.getY() + 0.4D, sp.getZ());
+                        item.setPos(sp.getX(), sp.getY() + 0.35D, sp.getZ());
                         item.setNoPickUpDelay();
                         pulled++;
                     }
                     sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D, 18, 0.5D, 0.4D, 0.5D, 0.1D);
                     sl.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.7F, 1.45F);
-                    sp.sendSystemMessage(Component.translatable("msg.earth_physical_sciences.em_pull", pulled).withStyle(ChatFormatting.AQUA));
+                    sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.em_pull", pulled, (int) Math.round(radius)));
                     return InteractionResult.CONSUME;
                 } else if ("cryocooler".equals(machineKind)) {
                     long now = sl.getGameTime();
@@ -145,12 +160,34 @@ public final class PhysicalBlocks {
                         sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.ability_cooldown", Math.max(1L, (until - now + 19L) / 20L)));
                         return InteractionResult.CONSUME;
                     }
-                    sp.getPersistentData().putLong("earth_phys_cryo_cd", now + 900L);
+                    final int cost = 600;
+                    if (mbe.getEnergyStored() < cost) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.need_power", cost, mbe.getEnergyStored()));
+                        sl.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5F, 0.7F);
+                        return InteractionResult.CONSUME;
+                    }
+                    mbe.extractEnergy(cost, false);
+                    mbe.syncToClient();
+                    sp.getPersistentData().putLong("earth_phys_cryo_cd", now + 600L);
                     sp.clearFire();
-                    sp.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1200, 0));
-                    sl.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D, 24, 0.5D, 0.5D, 0.5D, 0.05D);
-                    sl.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.5F, 1.6F);
-                    sp.sendSystemMessage(Component.translatable("msg.earth_physical_sciences.cryo_cool").withStyle(ChatFormatting.AQUA));
+                    sp.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 600, 0));
+                    int firesOut = 0;
+                    for (BlockPos fp : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 2, 2))) {
+                        if (sl.getBlockState(fp).getBlock() instanceof BaseFireBlock) {
+                            sl.setBlock(fp, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                            firesOut++;
+                        }
+                    }
+                    int chilled = 0;
+                    for (Monster mob : sl.getEntitiesOfClass(Monster.class, new AABB(pos).inflate(8.0D))) {
+                        mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 1));
+                        mob.hurtServer(sl, sl.damageSources().freeze(), 3.0F);
+                        sl.sendParticles(ParticleTypes.SNOWFLAKE, mob.getX(), mob.getY() + 1.0D, mob.getZ(), 8, 0.25D, 0.4D, 0.25D, 0.03D);
+                        chilled++;
+                    }
+                    sl.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D, 28, 1.2D, 0.5D, 1.2D, 0.05D);
+                    sl.playSound(null, pos, SoundEvents.POWDER_SNOW_BREAK, SoundSource.BLOCKS, 0.9F, 1.25F);
+                    sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.cryo_cool", chilled, firesOut));
                     return InteractionResult.CONSUME;
                 } else if ("cyclotron".equals(machineKind)) {
                     long now = sl.getGameTime();
@@ -159,12 +196,43 @@ public final class PhysicalBlocks {
                         sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.ability_cooldown", Math.max(1L, (until - now + 19L) / 20L)));
                         return InteractionResult.CONSUME;
                     }
-                    sp.getPersistentData().putLong("earth_phys_cyc_cd", now + 600L);
-                    sp.addEffect(new MobEffectInstance(MobEffects.HASTE, 600, 1));
-                    sp.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 0));
-                    sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, 20, 0.45D, 0.45D, 0.45D, 0.08D);
+                    final int cost = 800;
+                    if (mbe.getEnergyStored() < cost) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.need_power", cost, mbe.getEnergyStored()));
+                        sl.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5F, 0.7F);
+                        return InteractionResult.CONSUME;
+                    }
+                    int boosted = 0;
+                    for (BlockPos np : BlockPos.betweenClosed(pos.offset(-4, -2, -4), pos.offset(4, 2, 4))) {
+                        if (np.equals(pos)) continue;
+                        BlockEntity nbe = sl.getBlockEntity(np);
+                        if (nbe instanceof PhysicalBlockEntities.PhysicalMachineBlockEntity target) {
+                            boolean did = target.superchargeProgress(Math.max(20, target.getMaxProgressValue() * 3 / 10));
+                            int added = target.receiveEnergy(300, false);
+                            if (did || added > 0) {
+                                target.syncToClient();
+                                sl.sendParticles(ParticleTypes.END_ROD, np.getX() + 0.5D, np.getY() + 0.95D, np.getZ() + 0.5D, 8, 0.2D, 0.2D, 0.2D, 0.03D);
+                                boosted++;
+                            }
+                        } else if (nbe instanceof EnergyStorage es && es.canInsert()) {
+                            long ins = es.insert(300L, false);
+                            if (ins > 0L) {
+                                sl.sendParticles(ParticleTypes.END_ROD, np.getX() + 0.5D, np.getY() + 0.95D, np.getZ() + 0.5D, 8, 0.2D, 0.2D, 0.2D, 0.03D);
+                                boosted++;
+                            }
+                        }
+                    }
+                    if (boosted == 0) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.cyclotron_no_targets"));
+                        sl.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5F, 0.75F);
+                        return InteractionResult.CONSUME;
+                    }
+                    mbe.extractEnergy(cost, false);
+                    mbe.syncToClient();
+                    sp.getPersistentData().putLong("earth_phys_cyc_cd", now + 400L);
+                    sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, 24, 0.6D, 0.45D, 0.6D, 0.08D);
                     sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 1.35F);
-                    sp.sendSystemMessage(Component.translatable("msg.earth_physical_sciences.cyclotron_overdrive").withStyle(ChatFormatting.LIGHT_PURPLE));
+                    sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.cyclotron_overdrive", boosted));
                     return InteractionResult.CONSUME;
                 }
             }
@@ -179,7 +247,7 @@ public final class PhysicalBlocks {
         }
     }
 
-    public static class SuperconductingCableBlock extends Block {
+    public static class SuperconductingCableBlock extends Block implements EntityBlock {
         private static final VoxelShape CABLE_SHAPE = Block.box(4.0D, 4.0D, 4.0D, 12.0D, 12.0D, 12.0D);
 
         @Override
@@ -196,6 +264,19 @@ public final class PhysicalBlocks {
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(COOLED);
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new PhysicalBlockEntities.PhysicalMachineBlockEntity(pos, state);
+        }
+
+        @Override
+        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+            if (level.isClientSide()) return null;
+            return type == EarthPhysicalSciences.PHYSICAL_MACHINE_BE.get()
+                    ? (lvl, pos, st, be) -> ((PhysicalBlockEntities.PhysicalMachineBlockEntity) be).serverTick()
+                    : null;
         }
 
         public static int getCapacity(BlockState state) {

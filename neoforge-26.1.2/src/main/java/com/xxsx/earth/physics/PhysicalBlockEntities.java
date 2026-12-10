@@ -173,7 +173,19 @@ public final class PhysicalBlockEntities {
             if (getBlockState().getBlock() instanceof PhysicalBlocks.BaseMachineBlock b) {
                 return b.getMachineKind();
             }
+            if (getBlockState().getBlock() instanceof PhysicalBlocks.SuperconductingCableBlock) {
+                return "superconducting_cable";
+            }
             return "machine";
+        }
+
+        public boolean superchargeProgress(int bonusTicks) {
+            if (bonusTicks <= 0 || maxProgress <= 1 || progress <= 0 || progress >= maxProgress) {
+                return false;
+            }
+            progress = Math.min(maxProgress - 1, progress + bonusTicks);
+            syncToClient();
+            return true;
         }
 
         public void setOwnerUuid(String ownerUuid) {

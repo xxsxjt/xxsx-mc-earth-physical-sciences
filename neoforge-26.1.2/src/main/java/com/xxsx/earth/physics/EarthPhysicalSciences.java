@@ -133,7 +133,7 @@ public final class EarthPhysicalSciences {
                     Set.of(
                             PHOTOVOLTAIC_PANEL.get(), VACUUM_PUMP.get(), VACUUM_FURNACE.get(), CRYOCOOLER.get(),
                             ZONE_REFINER.get(), WAFER_FAB.get(), ISOTOPE_SEPARATOR.get(), CYCLOTRON.get(),
-                            ELECTROMAGNET.get()
+                            ELECTROMAGNET.get(), SUPERCONDUCTING_CABLE.get()
                     )));
 
     public static final DeferredHolder<MenuType<?>, MenuType<PhysicalMenus.PhysicalMachineMenu>> PHYSICAL_MACHINE_MENU =
