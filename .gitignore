@@ -11,3 +11,4 @@ gradle.properties
 *.iml
 .idea/
 .vscode/
+neoforge-26.1.2/libs/

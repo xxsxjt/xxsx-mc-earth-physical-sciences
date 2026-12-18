@@ -1,15 +1,5 @@
 package com.xxsx.earth.physics;
 
-import net.minecraft.world.WorldlyContainer;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.Container;
-import net.minecraft.world.Containers;
-import net.minecraft.world.level.block.Block;
-import org.jetbrains.annotations.Nullable;
 import com.xxsx.earth.core.api.v1.EarthCoreApi;
 import com.xxsx.earth.core.energy.EnergyRegistry;
 import com.xxsx.earth.core.energy.EnergyStorage;
@@ -17,15 +7,28 @@ import com.xxsx.earth.core.energy.EnergyTransferResult;
 import com.xxsx.earth.lore.api.LoreMachines;
 import com.xxsx.earth.physics.PhysicalMachineRecipeCatalog.IngredientSlot;
 import com.xxsx.earth.physics.PhysicalMachineRecipeCatalog.MachineRecipe;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -33,10 +36,13 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jetbrains.annotations.Nullable;
 
 public final class PhysicalBlockEntities {
     private PhysicalBlockEntities() {}
@@ -48,14 +54,12 @@ public final class PhysicalBlockEntities {
     public static final int FAULT_LORE_LOCKED = 4;
     public static final int FAULT_OUTPUT_FULL = 5;
 
-    public static ItemStack stackForId(String itemId, int count) {
-        Identifier id = Identifier.tryParse(itemId);
-        if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
-            return ItemStack.EMPTY;
-        }
-        Item item = BuiltInRegistries.ITEM.getValue(id);
-        if (item == Items.AIR) return ItemStack.EMPTY;
-        return new ItemStack(item, Math.max(1, count));
+    public static ItemStack stackForId(String id, int count) {
+        if (id == null || id.isBlank() || count <= 0) return ItemStack.EMPTY;
+        Identifier rl = Identifier.tryParse(id);
+        if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) return ItemStack.EMPTY;
+        Item item = BuiltInRegistries.ITEM.getValue(rl);
+        return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, count);
     }
 
     public static class PhysicalMachineBlockEntity extends BlockEntity implements MenuProvider, EnergyStorage, WorldlyContainer {
@@ -68,14 +72,22 @@ public final class PhysicalBlockEntities {
         }
 
         @Override
+        public boolean canPlaceItem(int index, ItemStack stack) {
+            if (index < 0 || index >= 3 || stack.isEmpty()) return false;
+            String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            return PhysicalMachineMechanics.isValidInputForMachine(getMachineKind(), itemId);
+        }
+
+        @Override
         public boolean canPlaceItemThroughFace(int index, ItemStack stack, @Nullable Direction direction) {
-            return direction != Direction.DOWN && index < 3;
+            return direction != Direction.DOWN && canPlaceItem(index, stack);
         }
 
         @Override
         public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-            return direction == Direction.DOWN && index >= 3;
+            return direction == Direction.DOWN && index >= 3 && index < 6 && !stack.isEmpty();
         }
+
         private final SimpleContainer items = new SimpleContainer(6) {
             @Override
             public void setChanged() {
@@ -83,6 +95,7 @@ public final class PhysicalBlockEntities {
                 PhysicalMachineBlockEntity.this.setChanged();
             }
         };
+
         private int energyStored = 0;
         private int maxEnergy = 400000;
         private PhysicalComponents.DeviceQualityData deviceQuality = PhysicalComponents.DeviceQualityData.DEFAULT;
@@ -92,6 +105,9 @@ public final class PhysicalBlockEntities {
         private int progress = 0;
         private int maxProgress = 200;
         private int passes = 1;
+        private int auxMetric = 0;
+        private boolean auxInitialized = false;
+        private int batchCounter = 0;
 
         private final ContainerData data = new ContainerData() {
             @Override
@@ -102,6 +118,8 @@ public final class PhysicalBlockEntities {
                     case 2 -> energyStored;
                     case 3 -> maxEnergy;
                     case 4 -> faultCode;
+                    case 5 -> PhysicalMachineMechanics.kindToId(getMachineKind());
+                    case 6 -> getAuxMetric();
                     default -> 0;
                 };
             }
@@ -113,14 +131,24 @@ public final class PhysicalBlockEntities {
                 else if (index == 2) energyStored = value;
                 else if (index == 3) maxEnergy = value;
                 else if (index == 4) faultCode = value;
+                else if (index == 6) auxMetric = value;
             }
 
             @Override
-            public int getCount() { return 5; }
+            public int getCount() { return PhysicalMenus.DATA_COUNT; }
         };
 
         public PhysicalMachineBlockEntity(BlockPos pos, BlockState state) {
             super(EarthPhysicalSciences.PHYSICAL_MACHINE_BE.get(), pos, state);
+            this.auxMetric = PhysicalMachineMechanics.initialAuxMetric(getMachineKind());
+            this.auxInitialized = true;
+        }
+
+        private void ensureAuxInitialized() {
+            if (!auxInitialized) {
+                auxMetric = PhysicalMachineMechanics.initialAuxMetric(getMachineKind());
+                auxInitialized = true;
+            }
         }
 
         public ItemStack getDisplayItem() {
@@ -133,6 +161,87 @@ public final class PhysicalBlockEntities {
 
         public int getProgressValue() { return progress; }
         public int getMaxProgressValue() { return Math.max(1, maxProgress); }
+        public int getFaultCode() { return faultCode; }
+        public int getPasses() { return PhysicalMachineMechanics.clampPasses(passes); }
+        public int getBatchCounter() { return batchCounter; }
+
+        public int getAuxMetric() {
+            ensureAuxInitialized();
+            if ("zone_refiner".equals(getMachineKind())) {
+                return (int) Math.round(PhysicalMachineMechanics.zoneRefinerPurityNines(passes, deviceQuality.grade()));
+            }
+            return auxMetric;
+        }
+
+        public int cycleZoneRefinerPasses() {
+            this.passes = PhysicalMachineMechanics.nextPasses(this.passes);
+            this.auxMetric = (int) Math.round(PhysicalMachineMechanics.zoneRefinerPurityNines(this.passes, deviceQuality.grade()));
+            this.setChanged();
+            this.syncToClient();
+            return this.passes;
+        }
+
+        public int boostCentrifugeRpm() {
+            this.auxMetric = PhysicalMachineMechanics.boostCentrifugeRpm(this.auxMetric);
+            this.setChanged();
+            this.syncToClient();
+            return this.auxMetric;
+        }
+
+        public boolean quenchVacuumFurnace() {
+            ensureAuxInitialized();
+            if (auxMetric < 1100) return false;
+            auxMetric = Math.max(PhysicalMachineMechanics.FURNACE_AMBIENT_K, auxMetric - 500);
+            receiveEnergy(150, false);
+            setChanged();
+            syncToClient();
+            return true;
+        }
+
+        /** Physical direct feeding from player right-click into input slots 0..2 respecting strict filter. */
+        public boolean tryDirectFeed(ServerPlayer sp, ItemStack held) {
+            if (held.isEmpty() || !canPlaceItem(0, held)) return false;
+            int insertedTotal = 0;
+            // First try merging with matching stacks
+            for (int slot = 0; slot < 3 && !held.isEmpty(); slot++) {
+                ItemStack existing = items.getItem(slot);
+                if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, held)) {
+                    int space = existing.getMaxStackSize() - existing.getCount();
+                    if (space > 0) {
+                        int move = Math.min(space, held.getCount());
+                        existing.grow(move);
+                        held.shrink(move);
+                        insertedTotal += move;
+                    }
+                }
+            }
+            // Next try empty input slots
+            for (int slot = 0; slot < 3 && !held.isEmpty(); slot++) {
+                if (items.getItem(slot).isEmpty()) {
+                    int move = Math.min(held.getMaxStackSize(), held.getCount());
+                    ItemStack placed = held.copy();
+                    placed.setCount(move);
+                    items.setItem(slot, placed);
+                    held.shrink(move);
+                    insertedTotal += move;
+                }
+            }
+            if (insertedTotal > 0) {
+                setChanged();
+                syncToClient();
+                if (level instanceof ServerLevel sl) {
+                    sl.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.15F);
+                    sl.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                            worldPosition.getX() + 0.5D, worldPosition.getY() + 0.95D, worldPosition.getZ() + 0.5D,
+                            4, 0.2D, 0.15D, 0.2D, 0.02D);
+                }
+                sp.sendOverlayMessage(Component.translatable(
+                        "msg.earth_physical_sciences.direct_feed",
+                        insertedTotal, getDisplayName()).withStyle(ChatFormatting.AQUA));
+                return true;
+            }
+            return false;
+        }
 
         public void syncToClient() {
             if (level != null && !level.isClientSide()) {
@@ -280,8 +389,56 @@ public final class PhysicalBlockEntities {
             return false;
         }
 
+        public int countAdjacentIceSinks() {
+            if (level == null) return 0;
+            int count = 0;
+            for (Direction dir : Direction.values()) {
+                Block b = level.getBlockState(worldPosition.relative(dir)).getBlock();
+                if (b == Blocks.ICE || b == Blocks.PACKED_ICE || b == Blocks.BLUE_ICE || b == Blocks.SNOW_BLOCK) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public int countAdjacentMagneticBoosters() {
+            if (level == null) return 0;
+            int count = 0;
+            for (Direction dir : Direction.values()) {
+                BlockState st = level.getBlockState(worldPosition.relative(dir));
+                if (st.getBlock() instanceof PhysicalBlocks.ElectromagnetBlock) {
+                    count++;
+                } else if (st.getBlock() instanceof PhysicalBlocks.SuperconductingCableBlock
+                        && st.getValue(PhysicalBlocks.SuperconductingCableBlock.COOLED)) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public int measureCleanroomTier() {
+            if (level == null) return 0;
+            int clean = 0;
+            int dirty = 0;
+            for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-1, -1, -1), worldPosition.offset(1, 2, 1))) {
+                if (p.equals(worldPosition)) continue;
+                BlockState st = level.getBlockState(p);
+                if (st.isAir()) continue;
+                Block b = st.getBlock();
+                String id = BuiltInRegistries.BLOCK.getKey(b).getPath();
+                if (id.contains("dirt") || id.contains("mud") || id.contains("sand") || id.contains("gravel") || id.contains("mycelium")) {
+                    dirty++;
+                } else if (id.contains("glass") || id.contains("iron") || id.contains("quartz") || id.contains("copper")
+                        || b instanceof PhysicalBlocks.BaseMachineBlock || b instanceof PhysicalBlocks.SuperconductingCableBlock) {
+                    clean++;
+                }
+            }
+            return PhysicalMachineMechanics.computeCleanroomTier(clean, dirty);
+        }
+
         public void serverTick() {
             if (!(level instanceof ServerLevel sl)) return;
+            ensureAuxInitialized();
             String kind = getMachineKind();
             if ("photovoltaic_panel".equals(kind)) {
                 boolean day = sl.isBrightOutside();
@@ -289,8 +446,10 @@ public final class PhysicalBlockEntities {
                     double ratio = PhysicalScienceMath.ratingRatio(deviceQuality.grade());
                     int out = (int) Math.round(30 * ratio * (sl.isRaining() ? 0.3 : 1.0));
                     receiveEnergy(out, false);
+                    auxMetric = out;
                     faultCode = FAULT_RUNNING;
                 } else {
+                    auxMetric = 0;
                     faultCode = FAULT_IDLE;
                 }
                 if (energyStored > 0) {
@@ -310,7 +469,6 @@ public final class PhysicalBlockEntities {
                 return;
             }
             if ("superconducting_cable".equals(kind)) {
-                // Real zero-loss superconducting power conduction across adjacent generators, cables & machines
                 if (energyStored < maxEnergy) {
                     long want = Math.min(400L, maxEnergy - energyStored);
                     for (Direction dir : Direction.values()) {
@@ -355,37 +513,122 @@ public final class PhysicalBlockEntities {
                         }
                     }
                 }
+                auxMetric = getBlockState().getValue(PhysicalBlocks.SuperconductingCableBlock.COOLED) ? 1 : 0;
                 faultCode = energyStored > 0 ? FAULT_RUNNING : FAULT_IDLE;
                 return;
             }
             if ("vacuum_pump".equals(kind)) {
                 if (consumeEnergy(5)) {
                     progress = (progress + 1) % 200;
+                    auxMetric = 99;
                     fault = "";
                     faultCode = FAULT_RUNNING;
                 } else {
                     progress = 0;
+                    auxMetric = 0;
                     fault = "no_power";
                     faultCode = FAULT_NO_POWER;
                 }
                 return;
             }
+            if ("electromagnet".equals(kind)) {
+                auxMetric = energyStored >= 400 ? 100 : (energyStored * 100) / 400;
+                faultCode = energyStored >= 400 ? FAULT_RUNNING : FAULT_IDLE;
+                return;
+            }
             if ("zone_refiner".equals(kind)) {
-                if (!tickZoneRefinerPolysilicon()) {
-                    tickCatalogMachine(kind);
+                if (!tickZoneRefinerPolysilicon(sl)) {
+                    tickCatalogMachine(sl, kind);
                 }
                 return;
             }
             if (!PhysicalMachineRecipeCatalog.forMachineKind(kind).isEmpty()) {
-                tickCatalogMachine(kind);
+                tickCatalogMachine(sl, kind);
             }
         }
 
-        private void tickCatalogMachine(String kind) {
+        private void stepAuxMechanism(ServerLevel sl, String kind, boolean active, boolean hasVacuum, int envBonus) {
+            long gt = sl.getGameTime();
+            switch (kind) {
+                case "vacuum_furnace" -> {
+                    if (gt % 10L == 0L) {
+                        auxMetric = PhysicalMachineMechanics.stepFurnaceTemp(auxMetric, active, hasVacuum);
+                    }
+                }
+                case "cryocooler" -> {
+                    if (gt % 10L == 0L) {
+                        auxMetric = PhysicalMachineMechanics.stepCryoTemp(auxMetric, active, envBonus);
+                    }
+                }
+                case "zone_refiner" -> auxMetric = (int) Math.round(
+                        PhysicalMachineMechanics.zoneRefinerPurityNines(passes, deviceQuality.grade()));
+                case "wafer_fab" -> {
+                    if (gt % 20L == 0L) {
+                        auxMetric = measureCleanroomTier();
+                    }
+                }
+                case "isotope_separator" -> {
+                    if (gt % 5L == 0L) {
+                        auxMetric = PhysicalMachineMechanics.stepCentrifugeRpm(auxMetric, active);
+                    }
+                }
+                case "cyclotron" -> {
+                    if (gt % 10L == 0L) {
+                        auxMetric = PhysicalMachineMechanics.stepCyclotronResonance(auxMetric, active, envBonus);
+                    }
+                }
+                default -> {}
+            }
+        }
+
+        private void emitRunningFeedback(ServerLevel sl, String kind) {
+            if (sl.getGameTime() % 12L != 0L) return;
+            double cx = worldPosition.getX() + 0.5D;
+            double cy = worldPosition.getY() + 0.95D;
+            double cz = worldPosition.getZ() + 0.5D;
+            switch (kind) {
+                case "vacuum_furnace" -> sl.sendParticles(ParticleTypes.FLAME, cx, cy, cz, 2, 0.18D, 0.08D, 0.18D, 0.01D);
+                case "cryocooler" -> sl.sendParticles(ParticleTypes.SNOWFLAKE, cx, cy, cz, 3, 0.25D, 0.12D, 0.25D, 0.015D);
+                case "zone_refiner" -> sl.sendParticles(ParticleTypes.WAX_ON, cx, cy, cz, 2, 0.16D, 0.10D, 0.16D, 0.01D);
+                case "wafer_fab" -> sl.sendParticles(ParticleTypes.END_ROD, cx, cy, cz, 2, 0.15D, 0.08D, 0.15D, 0.01D);
+                case "isotope_separator" -> sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, cx, cy, cz, 3, 0.22D, 0.10D, 0.22D, 0.03D);
+                case "cyclotron" -> {
+                    sl.sendParticles(ParticleTypes.END_ROD, cx, cy + 0.1D, cz, 2, 0.25D, 0.12D, 0.25D, 0.02D);
+                    sl.sendParticles(ParticleTypes.PORTAL, cx, cy, cz, 3, 0.2D, 0.1D, 0.2D, 0.04D);
+                }
+                default -> {}
+            }
+        }
+
+        private void emitCompletionFeedback(ServerLevel sl, String kind) {
+            double cx = worldPosition.getX() + 0.5D;
+            double cy = worldPosition.getY() + 1.05D;
+            double cz = worldPosition.getZ() + 0.5D;
+            switch (kind) {
+                case "vacuum_furnace" -> sl.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.35F, 1.4F);
+                case "cryocooler" -> sl.playSound(null, worldPosition, SoundEvents.POWDER_SNOW_PLACE, SoundSource.BLOCKS, 0.5F, 1.3F);
+                case "zone_refiner" -> sl.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.5F, 1.25F);
+                case "wafer_fab" -> sl.playSound(null, worldPosition, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.4F, 1.55F);
+                case "isotope_separator" -> sl.playSound(null, worldPosition, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5F, 1.7F);
+                case "cyclotron" -> sl.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.45F, 1.4F);
+                default -> {}
+            }
+            sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, cy, cz, 5, 0.22D, 0.12D, 0.22D, 0.02D);
+        }
+
+        private void tickCatalogMachine(ServerLevel sl, String kind) {
+            int envBonus = switch (kind) {
+                case "cryocooler" -> countAdjacentIceSinks();
+                case "cyclotron" -> countAdjacentMagneticBoosters();
+                default -> 0;
+            };
+            boolean hasVac = hasAdjacentVacuumPort();
+
             if (LoreMachines.check(this, getBlockState().getBlock()).locked()) {
                 fault = "lore_locked";
                 faultCode = FAULT_LORE_LOCKED;
                 progress = 0;
+                stepAuxMechanism(sl, kind, false, hasVac, envBonus);
                 return;
             }
             MachineRecipe matched = findMatchingRecipe(kind);
@@ -393,32 +636,57 @@ public final class PhysicalBlockEntities {
                 progress = 0;
                 fault = "";
                 faultCode = FAULT_IDLE;
+                stepAuxMechanism(sl, kind, false, hasVac, envBonus);
                 return;
             }
-            if (matched.requiresVacuum() && !hasAdjacentVacuumPort()) {
+            if (matched.requiresVacuum() && !hasVac) {
                 fault = "vacuum_lost";
                 faultCode = FAULT_VACUUM_LOST;
+                stepAuxMechanism(sl, kind, false, false, envBonus);
                 return;
             }
             ItemStack outPreview = stackForId(matched.outputId(), matched.outputCount());
             if (outPreview.isEmpty() || !canAcceptOutput(outPreview)) {
                 fault = "output_full";
                 faultCode = FAULT_OUTPUT_FULL;
+                stepAuxMechanism(sl, kind, false, hasVac, envBonus);
                 return;
             }
-            maxProgress = matched.ticks();
-            if (!consumeEnergy(matched.energyPerTick())) {
+
+            int effAux = "zone_refiner".equals(kind) ? passes : auxMetric;
+            maxProgress = PhysicalMachineMechanics.effectiveRecipeTicks(kind, matched.ticks(), effAux, envBonus);
+            int effEou = PhysicalMachineMechanics.effectiveEnergyPerTick(kind, matched.energyPerTick(), effAux);
+            if (!consumeEnergy(effEou)) {
                 fault = "no_power";
                 faultCode = FAULT_NO_POWER;
+                stepAuxMechanism(sl, kind, false, hasVac, envBonus);
                 return;
             }
+
             fault = "";
             faultCode = FAULT_RUNNING;
+            stepAuxMechanism(sl, kind, true, hasVac, envBonus);
+            emitRunningFeedback(sl, kind);
             progress++;
             if (progress >= maxProgress) {
                 progress = 0;
+                batchCounter++;
                 consumeInputs(matched);
-                insertOutput(outPreview);
+                ItemStack produced = outPreview.copy();
+                if ("zone_refiner".equals(kind)) {
+                    double nines = PhysicalMachineMechanics.zoneRefinerPurityNines(passes, deviceQuality.grade());
+                    String grade = PhysicalMachineMechanics.zoneRefinerOutputGrade(passes, deviceQuality.grade());
+                    produced.set(EarthPhysicalSciences.DEVICE_QUALITY.get(),
+                            new PhysicalComponents.DeviceQualityData(1, grade, "purity_nines", nines, ""));
+                } else if ("wafer_fab".equals(kind) && PhysicalMachineMechanics.grantsWaferCleanroomBonus(auxMetric, batchCounter)) {
+                    ItemStack bonus = stackForId(matched.outputId(), 1);
+                    if (!bonus.isEmpty() && canAcceptOutput(bonus)) {
+                        produced.grow(1);
+                    }
+                }
+                insertOutput(produced);
+                emitCompletionFeedback(sl, kind);
+                syncToClient();
             }
             setChanged();
         }
@@ -497,7 +765,7 @@ public final class PhysicalBlockEntities {
             }
         }
 
-        private boolean tickZoneRefinerPolysilicon() {
+        private boolean tickZoneRefinerPolysilicon(ServerLevel sl) {
             ItemStack in0 = items.getItem(0);
             if (in0.isEmpty()) return false;
             Identifier inId = BuiltInRegistries.ITEM.getKey(in0.getItem());
@@ -512,6 +780,8 @@ public final class PhysicalBlockEntities {
             }
             fault = "";
             faultCode = FAULT_RUNNING;
+            auxMetric = (int) Math.round(PhysicalMachineMechanics.zoneRefinerPurityNines(passes, deviceQuality.grade()));
+            emitRunningFeedback(sl, "zone_refiner");
             progress++;
             if (progress >= maxProgress) {
                 progress = 0;
@@ -521,12 +791,13 @@ public final class PhysicalBlockEntities {
                         : EarthPhysicalSciences.PATTERNED_WAFER.get();
                 if (outItem != Items.AIR) {
                     ItemStack out = new ItemStack(outItem, 1);
-                    double maxNines = PhysicalScienceMath.zoneRefinerMaxNines(deviceQuality.grade());
-                    double metric = Math.min(5.0 + passes, maxNines);
-                    String grade = PhysicalScienceMath.deriveGrade("purity_nines", metric);
+                    double metric = PhysicalMachineMechanics.zoneRefinerPurityNines(passes, deviceQuality.grade());
+                    String grade = PhysicalMachineMechanics.zoneRefinerOutputGrade(passes, deviceQuality.grade());
                     out.set(EarthPhysicalSciences.DEVICE_QUALITY.get(),
                             new PhysicalComponents.DeviceQualityData(1, grade, "purity_nines", metric, ""));
                     insertOutput(out);
+                    emitCompletionFeedback(sl, "zone_refiner");
+                    syncToClient();
                 }
             }
             setChanged();
@@ -544,6 +815,8 @@ public final class PhysicalBlockEntities {
             output.putInt("progress", progress);
             output.putInt("max_progress", maxProgress);
             output.putInt("passes", passes);
+            output.putInt("aux_metric", auxMetric);
+            output.putInt("batch_counter", batchCounter);
             output.putString("dq_grade", deviceQuality.grade());
             output.putString("dq_kind", deviceQuality.metricKind());
             output.putDouble("dq_metric", deviceQuality.metric());
@@ -559,7 +832,10 @@ public final class PhysicalBlockEntities {
             faultCode = input.getIntOr("fault_code", FAULT_IDLE);
             progress = input.getIntOr("progress", 0);
             maxProgress = input.getIntOr("max_progress", 200);
-            passes = input.getIntOr("passes", 1);
+            passes = PhysicalMachineMechanics.clampPasses(input.getIntOr("passes", 1));
+            auxMetric = input.getIntOr("aux_metric", PhysicalMachineMechanics.initialAuxMetric(getMachineKind()));
+            auxInitialized = true;
+            batchCounter = input.getIntOr("batch_counter", 0);
             String g = input.getStringOr("dq_grade", "common");
             String k = input.getStringOr("dq_kind", "accuracy");
             double m = input.getDoubleOr("dq_metric", 0.075);
@@ -573,7 +849,7 @@ public final class PhysicalBlockEntities {
 
         @Override
         public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-            return new PhysicalMenus.PhysicalMachineMenu(containerId, playerInventory, items, data);
+            return new PhysicalMenus.PhysicalMachineMenu(containerId, playerInventory, this, data);
         }
     }
 }

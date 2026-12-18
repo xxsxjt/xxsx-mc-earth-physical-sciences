@@ -1,35 +1,32 @@
 package com.xxsx.earth.physics;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.Direction;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import com.xxsx.earth.core.energy.EnergyStorage;
 import com.xxsx.earth.lore.api.LoreMachines;
-import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Containers;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -38,7 +35,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class PhysicalBlocks {
     private PhysicalBlocks() {}
@@ -85,7 +85,7 @@ public final class PhysicalBlocks {
                 level.addParticle(ParticleTypes.SNOWFLAKE, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 0.9, pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.015, 0);
             } else if ("cyclotron".equals(machineKind) || "wafer_fab".equals(machineKind)) {
                 level.addParticle(ParticleTypes.END_ROD, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 0.95, pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.025, 0);
-            } else if ("electromagnet".equals(machineKind)) {
+            } else if ("electromagnet".equals(machineKind) || "isotope_separator".equals(machineKind)) {
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5, 0, 0.02, 0);
             } else if ("vacuum_furnace".equals(machineKind) || "zone_refiner".equals(machineKind)) {
                 level.addParticle(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 0, 0.015, 0);
@@ -120,6 +120,28 @@ public final class PhysicalBlocks {
         }
 
         @Override
+        protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hitResult) {
+            // Let special tools/cells handle their own useOn (multimeter, high_density_cell, tritium, quantum_core, geiger)
+            if (stack.getItem() instanceof PhysicalItems.MultimeterItem
+                    || stack.getItem() instanceof PhysicalItems.HighDensityCellItem
+                    || stack.getItem() instanceof PhysicalItems.TritiumCellItem
+                    || stack.getItem() instanceof PhysicalItems.QuantumCoreItem
+                    || stack.getItem() instanceof PhysicalItems.GeigerCounterItem) {
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
+            }
+            if (!player.isShiftKeyDown() && !stack.isEmpty()
+                    && level.getBlockEntity(pos) instanceof PhysicalBlockEntities.PhysicalMachineBlockEntity mbe
+                    && mbe.canPlaceItem(0, stack)) {
+                if (level.isClientSide()) return InteractionResult.SUCCESS;
+                if (player instanceof ServerPlayer sp && mbe.tryDirectFeed(sp, stack)) {
+                    return InteractionResult.CONSUME;
+                }
+            }
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+
+        @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
             if (player.isShiftKeyDown() && level instanceof ServerLevel sl && player instanceof ServerPlayer sp
@@ -139,9 +161,8 @@ public final class PhysicalBlocks {
                     }
                     mbe.extractEnergy(cost, false);
                     mbe.syncToClient();
-                    sp.getPersistentData().putLong("earth_phys_em_cd", now + 100L);
-                    String grade = mbe.getDeviceQuality().grade();
-                    double radius = "legendary".equals(grade) ? 18.0D : ("masterwork".equals(grade) ? 16.0D : ("fine".equals(grade) ? 14.0D : 12.0D));
+                    sp.getPersistentData().putLong("earth_phys_em_cd", now + 240L);
+                    double radius = 12.0D * PhysicalScienceMath.ratingRatio(mbe.getDeviceQuality().grade());
                     var drops = sl.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(radius));
                     int pulled = 0;
                     for (ItemEntity item : drops) {
@@ -152,6 +173,27 @@ public final class PhysicalBlocks {
                     sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D, 18, 0.5D, 0.4D, 0.5D, 0.1D);
                     sl.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.7F, 1.45F);
                     sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.em_pull", pulled, (int) Math.round(radius)));
+                    return InteractionResult.CONSUME;
+                } else if ("vacuum_furnace".equals(machineKind)) {
+                    long now = sl.getGameTime();
+                    long until = sp.getPersistentData().getLongOr("earth_phys_vf_cd", 0L);
+                    if (now < until) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.ability_cooldown", Math.max(1L, (until - now + 19L) / 20L)));
+                        return InteractionResult.CONSUME;
+                    }
+                    int tempK = mbe.getAuxMetric();
+                    boolean vac = mbe.hasAdjacentVacuumPort();
+                    if (mbe.quenchVacuumFurnace()) {
+                        sp.getPersistentData().putLong("earth_phys_vf_cd", now + 300L);
+                        sl.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, 16, 0.35D, 0.25D, 0.35D, 0.04D);
+                        sl.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.7F, 1.2F);
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.vf_quench", tempK, mbe.getAuxMetric()).withStyle(ChatFormatting.GOLD));
+                    } else {
+                        Component vacLabel = Component.translatable(vac
+                                ? "msg.earth_physical_sciences.vac_sealed"
+                                : "msg.earth_physical_sciences.vac_missing");
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.vf_status", tempK, vacLabel).withStyle(ChatFormatting.AQUA));
+                    }
                     return InteractionResult.CONSUME;
                 } else if ("cryocooler".equals(machineKind)) {
                     long now = sl.getGameTime();
@@ -168,8 +210,7 @@ public final class PhysicalBlocks {
                     }
                     mbe.extractEnergy(cost, false);
                     mbe.syncToClient();
-                    sp.getPersistentData().putLong("earth_phys_cryo_cd", now + 600L);
-                    sp.clearFire();
+                    sp.getPersistentData().putLong("earth_phys_cryo_cd", now + 360L);
                     sp.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 600, 0));
                     int firesOut = 0;
                     for (BlockPos fp : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 2, 2))) {
@@ -188,6 +229,46 @@ public final class PhysicalBlocks {
                     sl.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D, 28, 1.2D, 0.5D, 1.2D, 0.05D);
                     sl.playSound(null, pos, SoundEvents.POWDER_SNOW_BREAK, SoundSource.BLOCKS, 0.9F, 1.25F);
                     sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.cryo_cool", chilled, firesOut));
+                    return InteractionResult.CONSUME;
+                } else if ("zone_refiner".equals(machineKind)) {
+                    int nextPasses = mbe.cycleZoneRefinerPasses();
+                    double nines = PhysicalMachineMechanics.zoneRefinerPurityNines(nextPasses, mbe.getDeviceQuality().grade());
+                    String grade = PhysicalMachineMechanics.zoneRefinerOutputGrade(nextPasses, mbe.getDeviceQuality().grade());
+                    sl.sendParticles(ParticleTypes.WAX_ON, pos.getX() + 0.5D, pos.getY() + 0.95D, pos.getZ() + 0.5D, 8, 0.22D, 0.15D, 0.22D, 0.02D);
+                    sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.65F, 1.1F + nextPasses * 0.1F);
+                    sp.sendOverlayMessage(Component.translatable(
+                            "msg.earth_physical_sciences.zone_passes", nextPasses, String.format(java.util.Locale.ROOT, "%.1fN", nines), grade)
+                            .withStyle(ChatFormatting.AQUA));
+                    return InteractionResult.CONSUME;
+                } else if ("wafer_fab".equals(machineKind)) {
+                    int tier = mbe.measureCleanroomTier();
+                    double yieldPct = PhysicalScienceMath.calculateWaferYield(tier, 7.0D, true) * 100.0D;
+                    int toBonus = 3 - (mbe.getBatchCounter() % 3);
+                    sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, 12, 0.35D, 0.2D, 0.35D, 0.02D);
+                    sl.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.6F, 1.45F);
+                    sp.sendOverlayMessage(Component.translatable(
+                            "msg.earth_physical_sciences.wafer_iso", tier, (int) Math.round(yieldPct), toBonus)
+                            .withStyle(tier >= 3 ? ChatFormatting.GREEN : ChatFormatting.AQUA));
+                    return InteractionResult.CONSUME;
+                } else if ("isotope_separator".equals(machineKind)) {
+                    long now = sl.getGameTime();
+                    long until = sp.getPersistentData().getLongOr("earth_phys_iso_cd", 0L);
+                    if (now < until) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.ability_cooldown", Math.max(1L, (until - now + 19L) / 20L)));
+                        return InteractionResult.CONSUME;
+                    }
+                    final int cost = 250;
+                    if (mbe.getEnergyStored() < cost) {
+                        sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.need_power", cost, mbe.getEnergyStored()));
+                        sl.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5F, 0.7F);
+                        return InteractionResult.CONSUME;
+                    }
+                    mbe.extractEnergy(cost, false);
+                    int rpm = mbe.boostCentrifugeRpm();
+                    sp.getPersistentData().putLong("earth_phys_iso_cd", now + 200L);
+                    sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5D, pos.getY() + 0.95D, pos.getZ() + 0.5D, 16, 0.35D, 0.25D, 0.35D, 0.06D);
+                    sl.playSound(null, pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.65F, 1.65F);
+                    sp.sendOverlayMessage(Component.translatable("msg.earth_physical_sciences.iso_spin_boost", rpm).withStyle(ChatFormatting.AQUA));
                     return InteractionResult.CONSUME;
                 } else if ("cyclotron".equals(machineKind)) {
                     long now = sl.getGameTime();
@@ -254,6 +335,7 @@ public final class PhysicalBlocks {
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
             return CABLE_SHAPE;
         }
+
         public static final BooleanProperty COOLED = BooleanProperty.create("cooled");
 
         public SuperconductingCableBlock(BlockBehaviour.Properties properties) {
@@ -291,35 +373,27 @@ public final class PhysicalBlocks {
     public static class PhotovoltaicPanelBlock extends BaseMachineBlock {
         public PhotovoltaicPanelBlock(BlockBehaviour.Properties p) { super(p, "photovoltaic_panel", true); }
     }
-
     public static class VacuumPumpBlock extends BaseMachineBlock {
         public VacuumPumpBlock(BlockBehaviour.Properties p) { super(p, "vacuum_pump", true); }
     }
-
     public static class VacuumFurnaceBlock extends BaseMachineBlock {
         public VacuumFurnaceBlock(BlockBehaviour.Properties p) { super(p, "vacuum_furnace", true); }
     }
-
     public static class CryocoolerBlock extends BaseMachineBlock {
         public CryocoolerBlock(BlockBehaviour.Properties p) { super(p, "cryocooler", true); }
     }
-
     public static class ZoneRefinerBlock extends BaseMachineBlock {
         public ZoneRefinerBlock(BlockBehaviour.Properties p) { super(p, "zone_refiner", true); }
     }
-
     public static class WaferFabBlock extends BaseMachineBlock {
         public WaferFabBlock(BlockBehaviour.Properties p) { super(p, "wafer_fab", true); }
     }
-
     public static class IsotopeSeparatorBlock extends BaseMachineBlock {
         public IsotopeSeparatorBlock(BlockBehaviour.Properties p) { super(p, "isotope_separator", true); }
     }
-
     public static class CyclotronBlock extends BaseMachineBlock {
         public CyclotronBlock(BlockBehaviour.Properties p) { super(p, "cyclotron", true); }
     }
-
     public static class ElectromagnetBlock extends BaseMachineBlock {
         public ElectromagnetBlock(BlockBehaviour.Properties p) { super(p, "electromagnet", true); }
     }

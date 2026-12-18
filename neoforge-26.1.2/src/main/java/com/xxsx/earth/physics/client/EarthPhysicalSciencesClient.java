@@ -1,21 +1,30 @@
 package com.xxsx.earth.physics.client;
 
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.xxsx.earth.physics.EarthPhysicalSciences;
 import com.xxsx.earth.physics.PhysicalBlockEntities;
+import com.xxsx.earth.physics.PhysicalMachineMechanics;
+import com.xxsx.earth.physics.PhysicalMachineMechanics.GuideEntry;
+import com.xxsx.earth.physics.PhysicalMachineRecipeCatalog.IngredientSlot;
 import com.xxsx.earth.physics.PhysicalMenus;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 
 public final class EarthPhysicalSciencesClient {
@@ -48,8 +57,20 @@ public final class EarthPhysicalSciencesClient {
             event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.superconducting_cable").withStyle(ChatFormatting.AQUA));
         } else if (stack.is(EarthPhysicalSciences.VACUUM_PUMP.get().asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.vacuum_pump").withStyle(ChatFormatting.GRAY));
-        } else if (stack.is(EarthPhysicalSciences.VACUUM_FURNACE.get().asItem()) || stack.is(EarthPhysicalSciences.ZONE_REFINER.get().asItem()) || stack.is(EarthPhysicalSciences.WAFER_FAB.get().asItem()) || stack.is(EarthPhysicalSciences.ISOTOPE_SEPARATOR.get().asItem())) {
-            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.hopper_grid").withStyle(ChatFormatting.AQUA));
+        } else if (stack.is(EarthPhysicalSciences.VACUUM_FURNACE.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.vacuum_furnace_v095").withStyle(ChatFormatting.GOLD));
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.hopper_grid").withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(EarthPhysicalSciences.ZONE_REFINER.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.zone_refiner_v095").withStyle(ChatFormatting.AQUA));
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.hopper_grid").withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(EarthPhysicalSciences.WAFER_FAB.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.wafer_fab_v095").withStyle(ChatFormatting.GREEN));
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.hopper_grid").withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(EarthPhysicalSciences.ISOTOPE_SEPARATOR.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.isotope_separator_v095").withStyle(ChatFormatting.YELLOW));
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.hopper_grid").withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(EarthPhysicalSciences.GEIGER_COUNTER.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.earth_physical_sciences.geiger_counter_v095").withStyle(ChatFormatting.AQUA));
         }
     }
 
@@ -57,9 +78,10 @@ public final class EarthPhysicalSciencesClient {
         event.register(EarthPhysicalSciences.PHYSICAL_MACHINE_MENU.get(), PhysicalMachineScreen::new);
     }
 
-
     /**
-     * Vanilla+ 256x256 Steel & Slate Laboratory GUI screen for Physical Sciences machines.
+     * Vanilla+ 256x256 Steel & Slate Laboratory GUI screen for Physical Sciences machines (v0.9.5).
+     * Includes live physical mechanism telemetry badge, empty-slot tooltips, and click-to-toggle [?]
+     * paginated 16x16 visual icon recipe & 38-item tech-chain guide (zero automatic popup spam).
      */
     @IPNPlayerSideOnly
     public static class PhysicalMachineScreen extends AbstractContainerScreen<PhysicalMenus.PhysicalMachineMenu> {
@@ -71,12 +93,89 @@ public final class EarthPhysicalSciencesClient {
         private static final int STATUS_WARN = 0xFFFFB266;
         private static final int STATUS_IDLE = 0xFFC2CEDB;
 
+        private static final int GUIDE_W = 132;
+        private static final int GUIDE_H = 166;
+        private static final int ROWS_PER_PAGE = 5;
+
+        private boolean guideOpen = false;
+        private boolean showAll38 = false;
+        private int guidePage = 0;
+
+        private Button guideToggleBtn;
+        private Button guideModeBtn;
+        private Button guidePrevBtn;
+        private Button guideNextBtn;
+
         public PhysicalMachineScreen(PhysicalMenus.PhysicalMachineMenu menu, Inventory inventory, Component title) {
             super(menu, inventory, title, 176, 166);
             this.titleLabelX = 8;
             this.titleLabelY = 6;
             this.inventoryLabelX = 8;
             this.inventoryLabelY = 73;
+        }
+
+        @Override
+        protected void init() {
+            super.init();
+            int gx = this.leftPos + this.imageWidth + 4;
+            int gy = this.topPos;
+
+            this.guideToggleBtn = this.addRenderableWidget(Button.builder(Component.literal("?"), btn -> {
+                this.guideOpen = !this.guideOpen;
+                this.guidePage = 0;
+                updateGuideButtons();
+            }).bounds(this.leftPos + 154, this.topPos + 4, 16, 13).build());
+
+            this.guideModeBtn = this.addRenderableWidget(Button.builder(
+                    Component.translatable("screen.earth_physical_sciences.guide.mode_machine"), btn -> {
+                        this.showAll38 = !this.showAll38;
+                        this.guidePage = 0;
+                        updateGuideButtons();
+                    }).bounds(gx + 6, gy + 16, 56, 14).build());
+
+            this.guidePrevBtn = this.addRenderableWidget(Button.builder(Component.literal("<"), btn -> {
+                if (this.guidePage > 0) this.guidePage--;
+                updateGuideButtons();
+            }).bounds(gx + 80, gy + 16, 18, 14).build());
+
+            this.guideNextBtn = this.addRenderableWidget(Button.builder(Component.literal(">"), btn -> {
+                int maxPage = Math.max(0, (currentGuideEntries().size() - 1) / ROWS_PER_PAGE);
+                if (this.guidePage < maxPage) this.guidePage++;
+                updateGuideButtons();
+            }).bounds(gx + 102, gy + 16, 18, 14).build());
+
+            updateGuideButtons();
+        }
+
+        private List<GuideEntry> currentGuideEntries() {
+            if (showAll38) return PhysicalMachineMechanics.allGuideEntries();
+            return PhysicalMachineMechanics.guideEntriesForMachine(this.menu.getMachineKind());
+        }
+
+        private void updateGuideButtons() {
+            if (guideModeBtn != null) {
+                guideModeBtn.visible = guideOpen;
+                guideModeBtn.setMessage(Component.translatable(showAll38
+                        ? "screen.earth_physical_sciences.guide.mode_all"
+                        : "screen.earth_physical_sciences.guide.mode_machine"));
+            }
+            int totalPages = Math.max(1, (currentGuideEntries().size() + ROWS_PER_PAGE - 1) / ROWS_PER_PAGE);
+            if (guidePage >= totalPages) guidePage = totalPages - 1;
+            if (guidePrevBtn != null) {
+                guidePrevBtn.visible = guideOpen;
+                guidePrevBtn.active = guidePage > 0;
+            }
+            if (guideNextBtn != null) {
+                guideNextBtn.visible = guideOpen;
+                guideNextBtn.active = guidePage < totalPages - 1;
+            }
+        }
+
+        private static ItemStack resolveStack(String itemId, int count) {
+            Identifier rl = Identifier.tryParse(itemId);
+            if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) return ItemStack.EMPTY;
+            Item item = BuiltInRegistries.ITEM.getValue(rl);
+            return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, Math.max(1, count));
         }
 
         @Override
@@ -105,16 +204,80 @@ public final class EarthPhysicalSciencesClient {
                 g.blit(RenderPipelines.GUI_TEXTURED, GUI_TEX, x + 10, y + 18 + vOffset,
                         176.0F, 16.0F + vOffset, 10, fillH, ATLAS_SIZE, ATLAS_SIZE);
             }
+
+            // Compact mechanism telemetry badge pill at top-right (left of [?])
+            int bx = x + 98;
+            int by = y + 5;
+            g.fill(bx, by, bx + 53, by + 11, 0xCC1B2430);
+            g.fill(bx, by, bx + 53, by + 1, 0xFF4F7A94);
+            g.fill(bx, by + 10, bx + 53, by + 11, 0xFF4F7A94);
+
+            // Click-to-toggle [?] paginated 16x16 visual icon guide panel (side-docked)
+            if (guideOpen) {
+                int gx = x + this.imageWidth + 4;
+                int gy = y;
+                g.fill(gx, gy, gx + GUIDE_W, gy + GUIDE_H, 0xEE18202A);
+                g.fill(gx, gy, gx + GUIDE_W, gy + 1, 0xFF6AA4C4);
+                g.fill(gx, gy + GUIDE_H - 1, gx + GUIDE_W, gy + GUIDE_H, 0xFF6AA4C4);
+                g.fill(gx, gy, gx + 1, gy + GUIDE_H, 0xFF6AA4C4);
+                g.fill(gx + GUIDE_W - 1, gy, gx + GUIDE_W, gy + GUIDE_H, 0xFF6AA4C4);
+
+                List<GuideEntry> entries = currentGuideEntries();
+                int totalPages = Math.max(1, (entries.size() + ROWS_PER_PAGE - 1) / ROWS_PER_PAGE);
+                String hdr = Component.translatable("screen.earth_physical_sciences.guide.title",
+                        guidePage + 1, totalPages).getString();
+                g.text(this.font, hdr, gx + 6, gy + 5, 0xFF9EE7FF, false);
+
+                int start = guidePage * ROWS_PER_PAGE;
+                int end = Math.min(entries.size(), start + ROWS_PER_PAGE);
+                for (int i = start; i < end; i++) {
+                    GuideEntry e = entries.get(i);
+                    int ry = gy + 35 + (i - start) * 24;
+                    g.fill(gx + 5, ry, gx + GUIDE_W - 5, ry + 21, 0x99232F3E);
+                    // Render up to 3 input 16x16 icons
+                    List<IngredientSlot> ins = e.inputs();
+                    for (int k = 0; k < Math.min(3, ins.size()); k++) {
+                        ItemStack is = resolveStack(ins.get(k).itemId(), ins.get(k).count());
+                        if (!is.isEmpty()) {
+                            int ix = gx + 8 + k * 19;
+                            g.item(is, ix, ry + 2);
+                            g.itemDecorations(this.font, is, ix, ry + 2);
+                        }
+                    }
+                    g.text(this.font, "->", gx + 68, ry + 6, 0xFF8CC4E0, false);
+                    // Render output 16x16 icon
+                    ItemStack os = resolveStack(e.outputId(), e.outputCount());
+                    if (!os.isEmpty()) {
+                        g.item(os, gx + 84, ry + 2);
+                        g.itemDecorations(this.font, os, gx + 84, ry + 2);
+                    }
+                    // Compact EOU/t or workbench tag
+                    String tag = e.energyPerTick() > 0
+                            ? (e.requiresVacuum() ? "V" : "") + e.energyPerTick()
+                            : "3x3";
+                    g.text(this.font, tag, gx + 104, ry + 6, e.requiresVacuum() ? 0xFFFFCC66 : 0xFF9ED4B2, false);
+                }
+            }
         }
 
         @Override
         protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
             String titleStr = this.title.getString();
-            if (this.font.width(titleStr) > 160) {
-                titleStr = this.font.plainSubstrByWidth(titleStr, 156) + "...";
+            if (this.font.width(titleStr) > 86) {
+                titleStr = this.font.plainSubstrByWidth(titleStr, 82) + "...";
             }
             g.text(this.font, titleStr, this.titleLabelX, this.titleLabelY, INK_TITLE, false);
             g.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, INK_TITLE, false);
+
+            // Render live mechanism badge text inside top-right pill
+            String kind = this.menu.getMachineKind();
+            Component badge = Component.translatable(
+                    PhysicalMachineMechanics.mechanismBadgeKey(kind), this.menu.getAuxMetric());
+            String bStr = badge.getString();
+            if (this.font.width(bStr) > 49) {
+                bStr = this.font.plainSubstrByWidth(bStr, 49);
+            }
+            g.text(this.font, bStr, 100, 7, 0xFF8BE8FF, false);
 
             int code = this.menu.getFaultCode();
             Component status = switch (code) {
@@ -150,6 +313,9 @@ public final class EarthPhysicalSciencesClient {
         @Override
         public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
             super.extractRenderState(g, mouseX, mouseY, partialTick);
+            String kind = this.menu.getMachineKind();
+
+            // 1. Energy capacitor bar tooltip
             if (this.isHovering(9, 17, 12, 52, mouseX, mouseY)) {
                 g.setComponentTooltipForNextFrame(this.font, List.of(
                         Component.translatable("screen.earth_physical_sciences.energy.tooltip",
@@ -157,7 +323,89 @@ public final class EarthPhysicalSciencesClient {
                         Component.translatable("screen.earth_physical_sciences.energy.hint").withStyle(ChatFormatting.GRAY)
                 ), mouseX, mouseY);
             }
+            // 2. Mechanism badge hover tooltip
+            else if (this.isHovering(98, 5, 53, 11, mouseX, mouseY)) {
+                g.setComponentTooltipForNextFrame(this.font, List.of(
+                        Component.translatable(PhysicalMachineMechanics.mechanismBadgeKey(kind), this.menu.getAuxMetric()).withStyle(ChatFormatting.AQUA),
+                        Component.translatable(PhysicalMachineMechanics.mechanismHintKey(kind)).withStyle(ChatFormatting.GRAY)
+                ), mouseX, mouseY);
+            }
+            // 3. [?] Guide button hover tooltip
+            else if (this.isHovering(154, 4, 16, 13, mouseX, mouseY)) {
+                g.setComponentTooltipForNextFrame(this.font, List.of(
+                        Component.translatable("screen.earth_physical_sciences.guide.tooltip").withStyle(ChatFormatting.GOLD),
+                        Component.translatable("screen.earth_physical_sciences.guide.tooltip_sub").withStyle(ChatFormatting.GRAY)
+                ), mouseX, mouseY);
+            }
+            // 4. Empty input/output slot tooltips
+            else if (this.hoveredSlot != null && !this.hoveredSlot.hasItem() && this.hoveredSlot.index < 6) {
+                if (this.hoveredSlot.index < 3) {
+                    g.setComponentTooltipForNextFrame(this.font, List.of(
+                            Component.translatable("screen.earth_physical_sciences.slot.input_title").withStyle(ChatFormatting.AQUA),
+                            Component.translatable("screen.earth_physical_sciences.slot.input_hint").withStyle(ChatFormatting.GRAY)
+                    ), mouseX, mouseY);
+                } else {
+                    g.setComponentTooltipForNextFrame(this.font, List.of(
+                            Component.translatable("screen.earth_physical_sciences.slot.output_title").withStyle(ChatFormatting.GREEN),
+                            Component.translatable("screen.earth_physical_sciences.slot.output_hint").withStyle(ChatFormatting.GRAY)
+                    ), mouseX, mouseY);
+                }
+            }
+            // 5. Hover tooltips inside the side-docked [?] 16x16 visual guide panel
+            else if (guideOpen) {
+                renderGuideTooltips(g, mouseX, mouseY);
+            }
+
             this.extractTooltip(g, mouseX, mouseY);
+        }
+
+        private void renderGuideTooltips(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+            int gx = this.leftPos + this.imageWidth + 4;
+            int gy = this.topPos;
+            if (mouseX < gx || mouseX > gx + GUIDE_W || mouseY < gy + 35 || mouseY > gy + GUIDE_H) return;
+
+            List<GuideEntry> entries = currentGuideEntries();
+            int start = guidePage * ROWS_PER_PAGE;
+            int end = Math.min(entries.size(), start + ROWS_PER_PAGE);
+            for (int i = start; i < end; i++) {
+                GuideEntry e = entries.get(i);
+                int ry = gy + 35 + (i - start) * 24;
+                if (mouseY < ry || mouseY > ry + 21) continue;
+
+                // Check input icons
+                List<IngredientSlot> ins = e.inputs();
+                for (int k = 0; k < Math.min(3, ins.size()); k++) {
+                    int ix = gx + 8 + k * 19;
+                    if (mouseX >= ix && mouseX <= ix + 16 && mouseY >= ry + 2 && mouseY <= ry + 18) {
+                        ItemStack is = resolveStack(ins.get(k).itemId(), ins.get(k).count());
+                        if (!is.isEmpty()) {
+                            g.setComponentTooltipForNextFrame(this.font, List.of(
+                                    is.getHoverName().copy().append(" x" + ins.get(k).count()).withStyle(ChatFormatting.WHITE),
+                                    Component.translatable("screen.earth_physical_sciences.guide.input_tag").withStyle(ChatFormatting.GRAY)
+                            ), mouseX, mouseY);
+                            return;
+                        }
+                    }
+                }
+                // Check output icon or whole row
+                ItemStack os = resolveStack(e.outputId(), e.outputCount());
+                List<Component> lines = new ArrayList<>();
+                if (!os.isEmpty()) {
+                    lines.add(os.getHoverName().copy().append(" x" + e.outputCount()).withStyle(ChatFormatting.GOLD));
+                }
+                Component stationName = "crafting_table".equals(e.stationKind())
+                        ? Component.translatable("block.minecraft.crafting_table")
+                        : Component.translatable("block.earth_physical_sciences." + e.stationKind());
+                lines.add(Component.translatable("screen.earth_physical_sciences.guide.station", stationName).withStyle(ChatFormatting.AQUA));
+                if (e.energyPerTick() > 0) {
+                    lines.add(Component.translatable(
+                            e.requiresVacuum() ? "jei.earth_physical_sciences.note.vacuum" : "jei.earth_physical_sciences.note.standard",
+                            e.energyPerTick(), Math.max(1, e.ticks() / 20)).withStyle(ChatFormatting.YELLOW));
+                }
+                lines.add(Component.translatable(e.noteKey()).withStyle(ChatFormatting.GRAY));
+                g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+                return;
+            }
         }
     }
 }
