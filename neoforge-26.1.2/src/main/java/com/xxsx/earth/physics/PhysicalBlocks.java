@@ -1,7 +1,6 @@
 package com.xxsx.earth.physics;
 
 import com.xxsx.earth.core.energy.EnergyStorage;
-import com.xxsx.earth.lore.api.LoreMachines;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -109,7 +108,7 @@ public final class PhysicalBlocks {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof PhysicalBlockEntities.PhysicalMachineBlockEntity mbe) {
                 if (placer instanceof ServerPlayer sp) {
-                    LoreMachines.setOwner(mbe, sp);
+                    PhysicalLoreIntegration.setMachineOwner(mbe, sp);
                     mbe.setOwnerUuid(sp.getUUID().toString());
                 }
                 PhysicalComponents.DeviceQualityData q = stack.get(EarthPhysicalSciences.DEVICE_QUALITY.get());

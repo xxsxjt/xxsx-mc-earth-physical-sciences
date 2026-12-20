@@ -4,7 +4,6 @@ import com.xxsx.earth.core.api.v1.EarthCoreApi;
 import com.xxsx.earth.core.energy.EnergyRegistry;
 import com.xxsx.earth.core.energy.EnergyStorage;
 import com.xxsx.earth.core.energy.EnergyTransferResult;
-import com.xxsx.earth.lore.api.LoreMachines;
 import com.xxsx.earth.physics.PhysicalMachineRecipeCatalog.IngredientSlot;
 import com.xxsx.earth.physics.PhysicalMachineRecipeCatalog.MachineRecipe;
 import net.minecraft.ChatFormatting;
@@ -624,7 +623,7 @@ public final class PhysicalBlockEntities {
             };
             boolean hasVac = hasAdjacentVacuumPort();
 
-            if (LoreMachines.check(this, getBlockState().getBlock()).locked()) {
+            if (PhysicalLoreIntegration.isMachineLocked(this, getBlockState().getBlock())) {
                 fault = "lore_locked";
                 faultCode = FAULT_LORE_LOCKED;
                 progress = 0;

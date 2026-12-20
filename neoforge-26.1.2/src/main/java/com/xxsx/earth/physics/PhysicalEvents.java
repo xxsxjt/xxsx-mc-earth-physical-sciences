@@ -1,9 +1,5 @@
 package com.xxsx.earth.physics;
 
-import com.xxsx.earth.lore.data.LoreText;
-import com.xxsx.earth.lore.registry.LoreContent;
-import java.util.List;
-import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -31,20 +27,16 @@ public final class PhysicalEvents {
         }
     }
 
-    private static ItemStack makeNote(Identifier nodeId, String author) {
-        ItemStack note = new ItemStack(LoreContent.RESEARCH_NOTES.get(), 1);
-        Identifier disc = Identifier.fromNamespaceAndPath("earth_lore", "physics");
-        note.set(LoreContent.LORE_TEXT.get(), new LoreText(List.of(nodeId), disc, LoreText.FORM_NOTES, Optional.empty(), author, 1));
-        return note;
-    }
-
     public static void addProfessionTrades(Villager villager, int level) {
         var prof = villager.getVillagerData().profession();
         MerchantOffers offers = villager.getOffers();
         if (prof.is(EarthPhysicalSciences.PHYSICIST.getId())) {
             switch (level) {
                 case 1 -> {
-                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 12), makeNote(PhysicalLoreIntegration.K_PHY_01, "Physicist"), 4, 5, 0.05F));
+                    ItemStack note = PhysicalLoreIntegration.makeResearchNote(PhysicalLoreIntegration.K_PHY_01, "Physicist");
+                    if (!note.isEmpty()) {
+                        offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 12), note, 4, 5, 0.05F));
+                    }
                     offers.add(new MerchantOffer(new ItemCost(Items.GLASS, 8), new ItemStack(Items.EMERALD, 1), 16, 2, 0.05F));
                 }
                 case 3 -> offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 3), new ItemStack(EarthPhysicalSciences.GROUND_LENS.get(), 1), 12, 10, 0.05F));

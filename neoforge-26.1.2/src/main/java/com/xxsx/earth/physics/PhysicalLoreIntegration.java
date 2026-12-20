@@ -1,9 +1,12 @@
 package com.xxsx.earth.physics;
 
-import com.xxsx.earth.lore.api.LoreApi;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.fml.ModList;
 
 public final class PhysicalLoreIntegration {
     public static final Identifier K_PHY_00 = node("phy/physics_basics");
@@ -72,24 +75,107 @@ public final class PhysicalLoreIntegration {
     public static final Identifier K_FUT_10 = node("fut/machine_society");
     public static final Identifier K_FUT_11 = node("fut/future_mastery");
 
+    public interface LoreHooks {
+        boolean knows(ServerPlayer sp, Identifier nodeId);
+        boolean canRead(ServerPlayer sp, Identifier contentId);
+        boolean isMachineLocked(BlockEntity be, Block block);
+        void setMachineOwner(BlockEntity be, ServerPlayer sp);
+        ItemStack makeResearchNote(Identifier nodeId, String author);
+    }
+
+    private static final String COMPAT_CLASS = "com.xxsx.earth.physics.compat.PhysicalLoreCompat";
+    private static volatile Boolean testOverrideLoreLoaded;
+    private static volatile boolean initialized;
+    private static volatile LoreHooks hooks;
+
     private PhysicalLoreIntegration() {}
 
     public static Identifier node(String path) {
         return Identifier.fromNamespaceAndPath(EarthPhysicalSciences.MOD_ID, path);
     }
 
+    static void setTestLoreLoadedOverride(Boolean override) {
+        testOverrideLoreLoaded = override;
+        initialized = false;
+        hooks = null;
+    }
+
+    public static boolean isLoreLoaded() {
+        Boolean ov = testOverrideLoreLoaded;
+        if (ov != null) return ov;
+        try {
+            ModList list = ModList.get();
+            if (list != null) {
+                return list.isLoaded("earth_lore");
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Class.forName("com.xxsx.earth.lore.api.LoreApi", false, PhysicalLoreIntegration.class.getClassLoader());
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static LoreHooks resolveHooks() {
+        if (!isLoreLoaded()) {
+            return null;
+        }
+        if (!initialized) {
+            synchronized (PhysicalLoreIntegration.class) {
+                if (!initialized) {
+                    try {
+                        Class<?> cls = Class.forName(COMPAT_CLASS, true, PhysicalLoreIntegration.class.getClassLoader());
+                        hooks = (LoreHooks) cls.getDeclaredConstructor().newInstance();
+                    } catch (Throwable ignored) {
+                        hooks = null;
+                    }
+                    initialized = true;
+                }
+            }
+        }
+        return hooks;
+    }
+
+    /** When earth_lore is absent, all physics nodes are unlocked by default. */
     public static boolean hasNode(Player player, Identifier nodeId) {
+        LoreHooks h = resolveHooks();
+        if (h == null) return true;
         if (player instanceof ServerPlayer sp) {
-            return LoreApi.knows(sp, nodeId);
+            return h.knows(sp, nodeId);
         }
         return false;
     }
 
+    /** When earth_lore is absent, content reading is unlocked by default. */
     public static boolean canRead(Player player, Identifier contentId) {
+        LoreHooks h = resolveHooks();
+        if (h == null) return true;
         if (player instanceof ServerPlayer sp) {
-            return !LoreApi.check(sp, contentId).locked();
+            return h.canRead(sp, contentId);
         }
         return false;
+    }
+
+    /** When earth_lore is absent, machines are never lore-locked. */
+    public static boolean isMachineLocked(BlockEntity be, Block block) {
+        LoreHooks h = resolveHooks();
+        if (h == null || be == null || block == null) return false;
+        return h.isMachineLocked(be, block);
+    }
+
+    /** No-op when earth_lore is absent. */
+    public static void setMachineOwner(BlockEntity be, ServerPlayer sp) {
+        LoreHooks h = resolveHooks();
+        if (h == null || be == null || sp == null) return;
+        h.setMachineOwner(be, sp);
+    }
+
+    /** Returns ItemStack.EMPTY when earth_lore is absent so villager trades degrade cleanly. */
+    public static ItemStack makeResearchNote(Identifier nodeId, String author) {
+        LoreHooks h = resolveHooks();
+        if (h == null) return ItemStack.EMPTY;
+        return h.makeResearchNote(nodeId, author);
     }
 }
-

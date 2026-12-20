@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="earth_physical_sciences"
-version = "0.9.5"
+version = "0.9.6"
 displayName="地球：物理科学 (Earth: Physical Sciences)"
 authors="xxsx"
 description='''
@@ -30,7 +30,7 @@ config="earth_physical_sciences.mixins.json"
 
 [[dependencies.earth_physical_sciences]]
     modId="earth_lore"
-    type="required"
+    type="optional"
     versionRange="[0.2.0,)"
     ordering="AFTER"
     side="BOTH"
