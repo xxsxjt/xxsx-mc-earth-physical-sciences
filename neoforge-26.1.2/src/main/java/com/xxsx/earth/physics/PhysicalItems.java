@@ -95,13 +95,10 @@ public final class PhysicalItems {
             ItemStack stack = context.getItemInHand();
             if (player.isShiftKeyDown()) {
                 String cur = stack.getOrDefault(EarthPhysicalSciences.VARIANT_KIND.get(), "flow");
-                String next = switch (cur) {
-                    case "flow" -> "capacity";
-                    case "capacity" -> "loss";
-                    default -> "flow";
-                };
+                String next = PhysicalMachineMechanics.nextMultimeterMode(cur);
                 stack.set(EarthPhysicalSciences.VARIANT_KIND.get(), next);
-                sp.sendOverlayMessage(infoMsg("multimeter_mode", next));
+                sp.sendOverlayMessage(infoMsg("multimeter_mode",
+                        Component.translatable(PhysicalMachineMechanics.multimeterModeLangKey(next))));
                 return InteractionResult.SUCCESS;
             }
             BlockEntity be = level.getBlockEntity(context.getClickedPos());
@@ -111,14 +108,34 @@ public final class PhysicalItems {
                     sl.playSound(null, context.getClickedPos(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.5F, 1.6F);
                 }
                 if (!learned) {
-                    sp.sendOverlayMessage(infoMsg("multimeter_coarse", mbe.getEnergyStored() > 0 ? "powered" : "unpowered"));
+                    Component powerState = Component.translatable(
+                            mbe.getEnergyStored() > 0
+                                    ? "phys.earth_physical_sciences.multimeter.state.powered"
+                                    : "phys.earth_physical_sciences.multimeter.state.unpowered");
+                    sp.sendOverlayMessage(infoMsg("multimeter_coarse", powerState));
                 } else {
-                    Component badge = Component.translatable(
-                            PhysicalMachineMechanics.mechanismBadgeKey(mbe.getMachineKind()),
-                            mbe.getAuxMetric());
-                    sp.sendOverlayMessage(Component.translatable(
-                            "phys.earth_physical_sciences.info.multimeter_telemetry",
-                            mbe.getEnergyStored(), mbe.getMaxEnergy(), badge).withStyle(ChatFormatting.AQUA));
+                    String mode = PhysicalMachineMechanics.normalizeMultimeterMode(
+                            stack.getOrDefault(EarthPhysicalSciences.VARIANT_KIND.get(), "flow"));
+                    if ("capacity".equals(mode)) {
+                        int pct = PhysicalMachineMechanics.multimeterChargePercent(mbe.getEnergyStored(), mbe.getMaxEnergy());
+                        sp.sendOverlayMessage(Component.translatable(
+                                "phys.earth_physical_sciences.info.multimeter_capacity",
+                                mbe.getEnergyStored(), mbe.getMaxEnergy(), pct).withStyle(ChatFormatting.AQUA));
+                    } else if ("loss".equals(mode)) {
+                        String grade = mbe.getDeviceQuality().grade();
+                        int eff = PhysicalMachineMechanics.multimeterEfficiencyPercent(grade, mbe.getFaultCode());
+                        Component status = Component.translatable(PhysicalMachineMechanics.faultStatusLangKey(mbe.getFaultCode()));
+                        sp.sendOverlayMessage(Component.translatable(
+                                "phys.earth_physical_sciences.info.multimeter_loss",
+                                grade, eff, status).withStyle(ChatFormatting.GOLD));
+                    } else {
+                        Component badge = Component.translatable(
+                                PhysicalMachineMechanics.mechanismBadgeKey(mbe.getMachineKind()),
+                                mbe.getAuxMetric());
+                        sp.sendOverlayMessage(Component.translatable(
+                                "phys.earth_physical_sciences.info.multimeter_telemetry",
+                                mbe.getEnergyStored(), mbe.getMaxEnergy(), badge).withStyle(ChatFormatting.AQUA));
+                    }
                 }
                 return InteractionResult.SUCCESS;
             }

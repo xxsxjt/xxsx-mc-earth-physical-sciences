@@ -232,6 +232,51 @@ public final class PhysicalMachineMechanics {
         return base;
     }
 
+    public static String nextMultimeterMode(String current) {
+        if ("flow".equals(current)) return "capacity";
+        if ("capacity".equals(current)) return "loss";
+        return "flow";
+    }
+
+    public static String normalizeMultimeterMode(String mode) {
+        if ("capacity".equals(mode) || "loss".equals(mode)) return mode;
+        return "flow";
+    }
+
+    public static String multimeterModeLangKey(String mode) {
+        return "phys.earth_physical_sciences.multimeter.mode." + normalizeMultimeterMode(mode);
+    }
+
+    public static int multimeterChargePercent(int stored, int max) {
+        if (max <= 0 || stored <= 0) return 0;
+        return Math.min(100, (int) Math.round((stored * 100.0D) / max));
+    }
+
+    public static int multimeterEfficiencyPercent(String grade, int faultCode) {
+        int base = switch (grade == null ? "C" : grade) {
+            case "S" -> 100;
+            case "A" -> 95;
+            case "B" -> 90;
+            case "D" -> 72;
+            default -> 82;
+        };
+        if (faultCode == 2 || faultCode == 3 || faultCode == 4 || faultCode == 5) {
+            return Math.max(0, base - 25);
+        }
+        return base;
+    }
+
+    public static String faultStatusLangKey(int faultCode) {
+        return switch (faultCode) {
+            case 1 -> "screen.earth_physical_sciences.status.running_short";
+            case 2 -> "screen.earth_physical_sciences.status.no_power";
+            case 3 -> "screen.earth_physical_sciences.status.vacuum_lost";
+            case 4 -> "screen.earth_physical_sciences.status.lore_locked";
+            case 5 -> "screen.earth_physical_sciences.status.output_full";
+            default -> "screen.earth_physical_sciences.status.idle";
+        };
+    }
+
     public static String mechanismBadgeKey(String kind) {
         if (kind == null) return "screen.earth_physical_sciences.mech.generic";
         return "screen.earth_physical_sciences.mech." + kind;

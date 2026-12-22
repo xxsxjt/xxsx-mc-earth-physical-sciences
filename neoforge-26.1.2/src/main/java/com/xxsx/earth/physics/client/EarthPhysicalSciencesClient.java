@@ -124,7 +124,7 @@ public final class EarthPhysicalSciencesClient {
                 this.guideOpen = !this.guideOpen;
                 this.guidePage = 0;
                 updateGuideButtons();
-            }).bounds(this.leftPos + 154, this.topPos + 4, 16, 13).build());
+            }).bounds(this.leftPos + 154, this.topPos + 3, 16, 16).build());
 
             this.guideModeBtn = this.addRenderableWidget(Button.builder(
                     Component.translatable("screen.earth_physical_sciences.guide.mode_machine"), btn -> {
@@ -331,7 +331,7 @@ public final class EarthPhysicalSciencesClient {
                 ), mouseX, mouseY);
             }
             // 3. [?] Guide button hover tooltip
-            else if (this.isHovering(154, 4, 16, 13, mouseX, mouseY)) {
+            else if (this.isHovering(154, 3, 16, 16, mouseX, mouseY)) {
                 g.setComponentTooltipForNextFrame(this.font, List.of(
                         Component.translatable("screen.earth_physical_sciences.guide.tooltip").withStyle(ChatFormatting.GOLD),
                         Component.translatable("screen.earth_physical_sciences.guide.tooltip_sub").withStyle(ChatFormatting.GRAY)

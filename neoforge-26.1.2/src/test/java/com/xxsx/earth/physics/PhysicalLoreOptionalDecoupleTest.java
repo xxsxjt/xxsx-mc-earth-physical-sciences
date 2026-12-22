@@ -12,7 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies Plan A (earth_lore optional decoupling) for earth_physical_sciences v0.9.6:
+ * Verifies Plan A (earth_lore optional decoupling) for earth_physical_sciences v0.9.7:
  * 1) neoforge.mods.toml declares earth_lore as optional and preserves earth_core as required
  * 2) ONLY compat/PhysicalLoreCompat.java references com.xxsx.earth.lore.*
  * 3) Safe standalone degradation when earth_lore is absent (all physics unlocked, never locked)
@@ -27,7 +27,7 @@ class PhysicalLoreOptionalDecoupleTest {
     @Test
     void modsTomlDeclaresEarthLoreOptionalAndCoreRequired() throws IOException {
         String toml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"), StandardCharsets.UTF_8);
-        assertTrue(toml.contains("version = \"0.9.6\""));
+        assertTrue(toml.contains("version = \"0.9.7\""));
         assertTrue(toml.matches("(?s).*modId=\"earth_lore\"\\s+type=\"optional\".*"),
                 "earth_lore must be declared type=\"optional\"");
         assertTrue(toml.matches("(?s).*modId=\"earth_core\"\\s+type=\"required\".*"),
