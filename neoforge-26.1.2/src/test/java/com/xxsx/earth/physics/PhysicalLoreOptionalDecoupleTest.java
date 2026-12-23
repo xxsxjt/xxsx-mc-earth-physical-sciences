@@ -27,7 +27,7 @@ class PhysicalLoreOptionalDecoupleTest {
     @Test
     void modsTomlDeclaresEarthLoreOptionalAndCoreRequired() throws IOException {
         String toml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"), StandardCharsets.UTF_8);
-        assertTrue(toml.contains("version = \"0.9.7\""));
+        assertTrue(toml.contains("version = \"0.9.8\""));
         assertTrue(toml.matches("(?s).*modId=\"earth_lore\"\\s+type=\"optional\".*"),
                 "earth_lore must be declared type=\"optional\"");
         assertTrue(toml.matches("(?s).*modId=\"earth_core\"\\s+type=\"required\".*"),

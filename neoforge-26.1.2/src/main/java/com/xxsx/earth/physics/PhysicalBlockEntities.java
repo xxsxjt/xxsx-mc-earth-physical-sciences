@@ -313,14 +313,24 @@ public final class PhysicalBlockEntities {
         @Override public long capacity() { return maxEnergy; }
 
         @Override
+        public boolean canInsert() {
+            return PhysicalMachineMechanics.canMachineInsertEnergy(getMachineKind());
+        }
+
+        @Override
+        public boolean canExtract() {
+            return PhysicalMachineMechanics.canMachineExtractEnergy(getMachineKind());
+        }
+
+        @Override
         public long insert(long maxAmount, boolean simulate) {
-            if (maxAmount <= 0L) return 0L;
+            if (maxAmount <= 0L || !canInsert()) return 0L;
             return receiveEnergy((int) Math.min(Integer.MAX_VALUE, maxAmount), simulate);
         }
 
         @Override
         public long extract(long maxAmount, boolean simulate) {
-            if (maxAmount <= 0L) return 0L;
+            if (maxAmount <= 0L || !canExtract()) return 0L;
             return extractEnergy((int) Math.min(Integer.MAX_VALUE, maxAmount), simulate);
         }
 
@@ -353,6 +363,11 @@ public final class PhysicalBlockEntities {
                 if (remaining <= 0L) break;
                 BlockEntity adj = level.getBlockEntity(worldPosition.relative(dir));
                 if (adj instanceof EnergyStorage src && src != this) {
+                    String srcKind = (adj instanceof PhysicalMachineBlockEntity other) ? other.getMachineKind() : null;
+                    if (!PhysicalMachineMechanics.canPullElectricalSource(
+                            src.canExtract(), src.energyTypeId(), EnergyRegistry.ELECTRICAL_CHARGE_ID, srcKind)) {
+                        continue;
+                    }
                     EnergyTransferResult res = EarthCoreApi.energyTransfer().transferDirect(src, this, remaining, false);
                     if (res.allowed() && res.targetInserted() > 0L) {
                         remaining -= res.targetInserted();
@@ -615,7 +630,18 @@ public final class PhysicalBlockEntities {
             sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, cy, cz, 5, 0.22D, 0.12D, 0.22D, 0.02D);
         }
 
+        private void markChangedIfStateDiffered(int prevProgress, int prevFaultCode, String prevFault, int prevAux) {
+            if (PhysicalMachineMechanics.didMachineStateChange(
+                    prevProgress, progress, prevFaultCode, faultCode, prevFault, fault, prevAux, auxMetric)) {
+                setChanged();
+            }
+        }
+
         private void tickCatalogMachine(ServerLevel sl, String kind) {
+            int prevProgress = progress;
+            int prevFaultCode = faultCode;
+            String prevFault = fault;
+            int prevAux = auxMetric;
             int envBonus = switch (kind) {
                 case "cryocooler" -> countAdjacentIceSinks();
                 case "cyclotron" -> countAdjacentMagneticBoosters();
@@ -628,6 +654,7 @@ public final class PhysicalBlockEntities {
                 faultCode = FAULT_LORE_LOCKED;
                 progress = 0;
                 stepAuxMechanism(sl, kind, false, hasVac, envBonus);
+                markChangedIfStateDiffered(prevProgress, prevFaultCode, prevFault, prevAux);
                 return;
             }
             MachineRecipe matched = findMatchingRecipe(kind);
@@ -636,12 +663,14 @@ public final class PhysicalBlockEntities {
                 fault = "";
                 faultCode = FAULT_IDLE;
                 stepAuxMechanism(sl, kind, false, hasVac, envBonus);
+                markChangedIfStateDiffered(prevProgress, prevFaultCode, prevFault, prevAux);
                 return;
             }
             if (matched.requiresVacuum() && !hasVac) {
                 fault = "vacuum_lost";
                 faultCode = FAULT_VACUUM_LOST;
                 stepAuxMechanism(sl, kind, false, false, envBonus);
+                markChangedIfStateDiffered(prevProgress, prevFaultCode, prevFault, prevAux);
                 return;
             }
             ItemStack outPreview = stackForId(matched.outputId(), matched.outputCount());
@@ -649,6 +678,7 @@ public final class PhysicalBlockEntities {
                 fault = "output_full";
                 faultCode = FAULT_OUTPUT_FULL;
                 stepAuxMechanism(sl, kind, false, hasVac, envBonus);
+                markChangedIfStateDiffered(prevProgress, prevFaultCode, prevFault, prevAux);
                 return;
             }
 
@@ -659,6 +689,7 @@ public final class PhysicalBlockEntities {
                 fault = "no_power";
                 faultCode = FAULT_NO_POWER;
                 stepAuxMechanism(sl, kind, false, hasVac, envBonus);
+                markChangedIfStateDiffered(prevProgress, prevFaultCode, prevFault, prevAux);
                 return;
             }
 

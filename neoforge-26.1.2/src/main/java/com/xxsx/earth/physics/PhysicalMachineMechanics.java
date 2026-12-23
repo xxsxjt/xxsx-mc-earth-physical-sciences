@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -392,5 +393,72 @@ public final class PhysicalMachineMechanics {
             }
         }
         return Collections.unmodifiableSet(covered);
+    }
+
+    /**
+     * EnergyStorage insert capability by machine kind:
+     * photovoltaic_panel is generator-only (canInsert=false); superconducting_cable and consumers accept input.
+     */
+    public static boolean canMachineInsertEnergy(String machineKind) {
+        return !"photovoltaic_panel".equals(machineKind);
+    }
+
+    /**
+     * EnergyStorage extract capability by machine kind:
+     * only photovoltaic_panel (generator) and superconducting_cable (bidirectional conduit) allow external extraction.
+     */
+    public static boolean canMachineExtractEnergy(String machineKind) {
+        return "photovoltaic_panel".equals(machineKind) || "superconducting_cable".equals(machineKind);
+    }
+
+    /**
+     * Source eligibility check for {@code pullAdjacentElectricalCharge}:
+     * requires {@code srcCanExtract}, matching electrical charge type, and excludes non-extractable
+     * power-consuming {@code PhysicalMachineBlockEntity} buffers from cross-draining each other.
+     */
+    public static boolean canPullElectricalSource(
+            boolean srcCanExtract,
+            String srcEnergyTypeId,
+            String electricalChargeId,
+            String srcPhysicalMachineKind) {
+        if (!srcCanExtract || electricalChargeId == null || !electricalChargeId.equals(srcEnergyTypeId)) {
+            return false;
+        }
+        if (srcPhysicalMachineKind != null) {
+            return canMachineExtractEnergy(srcPhysicalMachineKind);
+        }
+        return true;
+    }
+
+    /**
+     * Returns true iff a catalog machine tick mutated persisted state (progress, fault, faultCode, or auxMetric),
+     * so early-return branches call {@code setChanged()} only on real state transitions without redundant dirtying.
+     */
+    public static boolean didMachineStateChange(
+            int prevProgress, int currProgress,
+            int prevFaultCode, int currFaultCode,
+            String prevFault, String currFault,
+            int prevAux, int currAux) {
+        return prevProgress != currProgress
+                || prevFaultCode != currFaultCode
+                || prevAux != currAux
+                || !Objects.equals(prevFault, currFault);
+    }
+
+    /**
+     * Computes viewport-safe X coordinate for the side-docked [?] visual guide panel:
+     * prefers docking right of the machine screen, flips left if right overflows, and clamps within {@code [4, screenWidth - panelWidth - 4]}.
+     */
+    public static int computeGuidePanelX(int leftPos, int imageWidth, int panelWidth, int screenWidth) {
+        int rightX = leftPos + imageWidth + 4;
+        if (rightX + panelWidth + 4 <= screenWidth) {
+            return rightX;
+        }
+        int leftX = leftPos - panelWidth - 4;
+        if (leftX >= 4) {
+            return leftX;
+        }
+        int maxX = Math.max(4, screenWidth - panelWidth - 4);
+        return Math.max(4, Math.min(rightX, maxX));
     }
 }

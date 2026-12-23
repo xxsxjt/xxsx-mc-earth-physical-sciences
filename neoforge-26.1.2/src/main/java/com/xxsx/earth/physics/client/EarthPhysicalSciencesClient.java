@@ -114,10 +114,14 @@ public final class EarthPhysicalSciencesClient {
             this.inventoryLabelY = 73;
         }
 
+        private int guidePanelX() {
+            return PhysicalMachineMechanics.computeGuidePanelX(this.leftPos, this.imageWidth, GUIDE_W, this.width);
+        }
+
         @Override
         protected void init() {
             super.init();
-            int gx = this.leftPos + this.imageWidth + 4;
+            int gx = guidePanelX();
             int gy = this.topPos;
 
             this.guideToggleBtn = this.addRenderableWidget(Button.builder(Component.literal("?"), btn -> {
@@ -212,9 +216,9 @@ public final class EarthPhysicalSciencesClient {
             g.fill(bx, by, bx + 53, by + 1, 0xFF4F7A94);
             g.fill(bx, by + 10, bx + 53, by + 11, 0xFF4F7A94);
 
-            // Click-to-toggle [?] paginated 16x16 visual icon guide panel (side-docked)
+            // Click-to-toggle [?] paginated 16x16 visual icon guide panel (side-docked, flip & viewport-clamped)
             if (guideOpen) {
-                int gx = x + this.imageWidth + 4;
+                int gx = guidePanelX();
                 int gy = y;
                 g.fill(gx, gy, gx + GUIDE_W, gy + GUIDE_H, 0xEE18202A);
                 g.fill(gx, gy, gx + GUIDE_W, gy + 1, 0xFF6AA4C4);
@@ -360,7 +364,7 @@ public final class EarthPhysicalSciencesClient {
         }
 
         private void renderGuideTooltips(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-            int gx = this.leftPos + this.imageWidth + 4;
+            int gx = guidePanelX();
             int gy = this.topPos;
             if (mouseX < gx || mouseX > gx + GUIDE_W || mouseY < gy + 35 || mouseY > gy + GUIDE_H) return;
 
